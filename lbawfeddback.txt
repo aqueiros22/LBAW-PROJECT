@@ -1,0 +1,6 @@
+por o authapi no a1
+titulo 
+log out nas user stories
+revision history
+userstories de admin para users
+fotter para wireframe
