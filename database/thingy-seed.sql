@@ -1,19 +1,44 @@
-DROP TABLE IF EXISTS auction_bid_user;
-DROP TABLE IF EXISTS auction_watchlist_user;
-DROP TABLE IF EXISTS report;
-DROP TABLE IF EXISTS item_category;
-DROP TABLE IF EXISTS category;
-DROP TABLE IF EXISTS item;
-DROP TABLE IF EXISTS watchlist;
-DROP TABLE IF EXISTS review;
-DROP TABLE IF EXISTS transaction_;
-DROP TABLE IF EXISTS bid;
-DROP TABLE IF EXISTS notification_;
-DROP TABLE IF EXISTS image_;
-DROP TABLE IF EXISTS auction;
-DROP TABLE IF EXISTS admin_;
-DROP TABLE IF EXISTS registered_user;
-DROP TABLE IF EXISTS users;
+create schema if not exists lbaw24123;
+
+SET search_path TO lbaw24123;
+
+DROP TABLE IF EXISTS auction_bid_user CASCADE;
+DROP TABLE IF EXISTS auction_watchlist_user CASCADE;
+DROP TABLE IF EXISTS report CASCADE;
+DROP TABLE IF EXISTS item_category CASCADE;
+DROP TABLE IF EXISTS category CASCADE;
+DROP TABLE IF EXISTS item CASCADE;
+DROP TABLE IF EXISTS watchlist CASCADE;
+DROP TABLE IF EXISTS review CASCADE;
+DROP TABLE IF EXISTS transaction_ CASCADE;
+DROP TABLE IF EXISTS bid CASCADE;
+DROP TABLE IF EXISTS notification_ CASCADE;
+DROP TABLE IF EXISTS image_ CASCADE;
+DROP TABLE IF EXISTS auction CASCADE;
+DROP TABLE IF EXISTS admin_ CASCADE;
+DROP TABLE IF EXISTS registered_user CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+DROP FUNCTION IF EXISTS check_bid_timing CASCADE;
+DROP FUNCTION IF EXISTS close_auction CASCADE;
+DROP FUNCTION IF EXISTS validate_transaction CASCADE;
+DROP FUNCTION IF EXISTS auction_notification CASCADE;
+DROP FUNCTION IF EXISTS watchlist_bid_notification CASCADE;
+DROP FUNCTION IF EXISTS auction_search_update CASCADE;
+
+DROP TRIGGER IF EXISTS bid_timing_trigger ON bid;
+DROP TRIGGER IF EXISTS auction_close_trigger ON auction;
+DROP TRIGGER IF EXISTS transaction_validation_trigger ON transaction_;
+DROP TRIGGER IF EXISTS auction_notification_trigger ON auction;
+DROP TRIGGER IF EXISTS watchlist_bid_trigger ON bid;
+DROP TRIGGER IF EXISTS auction_search_update ON auction;
+
+DROP INDEX IF EXISTS user_userid CASCADE;
+DROP INDEX IF EXISTS auction_userid CASCADE;
+DROP INDEX IF EXISTS bid_auctionid CASCADE;
+DROP INDEX IF EXISTS auction_search_idx CASCADE;
+
+
 
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
@@ -40,8 +65,7 @@ CREATE TABLE auction (
     description_ TEXT NOT NULL,
     status_ VARCHAR(50) NOT NULL,
     suspend_ BOOLEAN DEFAULT FALSE,
-    startdate DATE NOT NULL,
-    startdate CHECK (startdate >= CURRENT_TIMESTAMP),
+    startdate DATE NOT NULL ,
     enddate DATE NOT NULL CHECK (enddate > startdate)
 );
 
@@ -51,6 +75,22 @@ CREATE TABLE image_ (
     image_ BYTEA NOT NULL
 );
 
+
+CREATE TABLE bid (
+    id SERIAL PRIMARY KEY,
+    amount DECIMAL(10, 2) NOT NULL,
+    id_user INT NOT NULL REFERENCES users(id),
+    id_auction INT NOT NULL REFERENCES auction(id),
+    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE TABLE review (
+    id SERIAL PRIMARY KEY,
+    id_user INT REFERENCES users(id),
+    id_auction INT REFERENCES auction(id),
+    content TEXT NOT NULL,
+    rating INT NOT NULL CHECK (rating > 0 AND rating <= 5),
+    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
 CREATE TABLE notification_ (
     id SERIAL PRIMARY KEY,
     id_user INT NOT NULL REFERENCES users(id),
@@ -58,48 +98,34 @@ CREATE TABLE notification_ (
     id_review INT NOT NULL REFERENCES review(id),
     id_bid INT NOT NULL REFERENCES bid(id),
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    date_ CHECK (date_ >= CURRENT_TIMESTAMP),
     content TEXT NOT NULL,
     done BOOLEAN DEFAULT FALSE
 );
 
-CREATE TABLE bid (
-    id SERIAL PRIMARY KEY,
-    amount DECIMAL(10, 2) NOT NULL,
-    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-
 CREATE TABLE transaction_ (
     id SERIAL PRIMARY KEY,
-    id_bid INT REFERENCES bid(id),
+    id_bid INT NOT NULL REFERENCES bid(id),
+    id_user INT NOT NULL REFERENCES users(id),
     paymentmethod VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE review (
-    id SERIAL PRIMARY KEY,
-    id_user INT REFERENCES users(id),
-    id_auction INT REFERENCES auction(id),
-    content TEXT NOT NULL,
-    rating INT NOT NULL CHECK (rating > 0 AND rating <= 5),
-    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    date_ CHECK (date_ >= CURRENT_TIMESTAMP)
-);
+
 
 CREATE TABLE watchlist (
     id SERIAL PRIMARY KEY,
-    added_date DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    added_date CHECK (added_date >= CURRENT_TIMESTAMP)
+    added_date DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
-CREATE TABLE item (
-    id SERIAL PRIMARY KEY,
-    id_category INT REFERENCES category(id)
-);
+
 
 CREATE TABLE category (
     id SERIAL PRIMARY KEY,
     category VARCHAR(255) NOT NULL,
     description_ TEXT NOT NULL
+);
+CREATE TABLE item (
+    id SERIAL PRIMARY KEY,
+    id_category INT REFERENCES category(id)
 );
 
 CREATE TABLE item_category (
@@ -115,8 +141,7 @@ CREATE TABLE report (
     type_ VARCHAR(50) NOT NULL,
     description_ TEXT NOT NULL,
     state_ VARCHAR(50) DEFAULT 'Waiting' NOT NULL,
-    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    date_ CHECK (date_ >= CURRENT_TIMESTAMP)
+    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL 
 );
 
 CREATE TABLE auction_bid_user (
@@ -132,7 +157,6 @@ CREATE TABLE auction_watchlist_user (
     id_user INT NOT NULL REFERENCES users(id),
     PRIMARY KEY (id_auction, id_watchlist, id_user)
 );
-
 --indexes
 
 
@@ -223,11 +247,12 @@ CREATE FUNCTION auction_notification() RETURNS TRIGGER AS $$
 BEGIN
     -- Auction end notification
     IF NEW.status_ = 'Closed' THEN
-        INSERT INTO notification_ (id_user, date_, content, date_)
+        INSERT INTO notification_ (id_user, id_auction, content, date_, done)
         VALUES ((SELECT id_user FROM auction WHERE id = NEW.id),
-                CURRENT_TIMESTAMP,
+                NEW.id,
                 'Your auction has ended.',
-                CURRENT_TIMESTAMP);
+                CURRENT_TIMESTAMP,
+                FALSE);
     END IF;
     RETURN NEW;
 END;
@@ -241,10 +266,11 @@ CREATE TRIGGER auction_notification_trigger
 
 CREATE FUNCTION watchlist_bid_notification() RETURNS TRIGGER AS $$
 BEGIN
-    INSERT INTO notification_ (id_user, date_, content, date_)
-    SELECT id_user, CURRENT_TIMESTAMP, 
+    INSERT INTO notification_ (id_user, id_auction, content, date_, done)
+    SELECT id_user, NEW.id_auction, 
            'A new bid has been placed on an auction you are watching.', 
-           CURRENT_TIMESTAMP
+           CURRENT_TIMESTAMP,
+           FALSE
     FROM auction_watchlist_user
     WHERE id_auction = NEW.id_auction;
     
@@ -258,38 +284,27 @@ CREATE TRIGGER watchlist_bid_trigger
     EXECUTE FUNCTION watchlist_bid_notification();
 
 --transactions
-
 BEGIN TRANSACTION;
-SET TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY;
--- Get count of active auctions
-SELECT COUNT(*) 
-FROM auction 
+
+-- Consultas de leitura
+SELECT COUNT(*) AS active_auctions
+FROM auction
 WHERE CURRENT_TIMESTAMP BETWEEN startdate AND enddate AND status_ = 'Active';
--- Get active auctions with highest bids (limit 10)
-SELECT auction.id, auction.title, auction.startdate, auction.enddate, MAX(bid.amount) AS highest_bid
+
+SELECT auction.id, auction.title, auction.startdate, auction.enddate,
+       MAX(bid.amount) AS highest_bid
 FROM auction
 LEFT JOIN bid ON auction.id = bid.id_auction
 WHERE CURRENT_TIMESTAMP BETWEEN auction.startdate AND auction.enddate
 GROUP BY auction.id, auction.title, auction.startdate, auction.enddate
 ORDER BY auction.enddate ASC
 LIMIT 10;
+
 END TRANSACTION;
 
-BEGIN TRANSACTION;
-SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
--- Insert auction
-INSERT INTO auction (title, description_, startdate, enddate, reserveprice, status_, id_user)
-VALUES ($Title, $Description, $StartDate, $EndDate, $ReservePrice, 'Active', $UserID);
--- Insert item associated with the auction
-INSERT INTO item (id_category, id)
-VALUES ($id_category, currval('auction_id_seq'));
--- Insert category if it doesn’t exist
-INSERT INTO category (id, category, description_)
-VALUES ($id_category, $category, $description_)
-ON CONFLICT (id) DO NOTHING;
-END TRANSACTION
 
 -- Populate users table
+
 INSERT INTO users (name_, email, password_) VALUES
 ('John Doe', 'john.doe@example.com', 'password123'),
 ('Jane Smith', 'jane.smith@example.com', 'password456'),
@@ -315,84 +330,57 @@ INSERT INTO registered_user (id_user, user_reviewed) VALUES
 (9, TRUE),
 (10, FALSE);
 
-
 -- Populate auction table
 INSERT INTO auction (title, reserveprice, description_, status_, startdate, enddate) VALUES
-('Antique Vase', 100.00, 'A beautiful antique vase.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '7 days'),
-('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '14 days'),
-('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '10 days'),
-('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '5 days'),
-('Smartphone', 300.00, 'A latest model smartphone.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '3 days'),
-('Watch', 150.00, 'A luxury watch.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '8 days'),
-('Bicycle', 250.00, 'A mountain bike.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '6 days'),
-('Guitar', 400.00, 'An electric guitar.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '9 days'),
-('Camera', 500.00, 'A DSLR camera.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '12 days'),
-('Book', 20.00, 'A rare book.', 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '4 days');
+('Antique Vase', 100.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days'),
+('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days'),
+('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days'),
+('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days'),
+('Smartphone', 300.00, 'A latest model smartphone.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '3 days'),
+('Watch', 150.00, 'A luxury watch.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '8 days'),
+('Bicycle', 250.00, 'A mountain bike.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '6 days'),
+('Guitar', 400.00, 'An electric guitar.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days'),
+('Camera', 500.00, 'A DSLR camera.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days'),
+('Book', 20.00, 'A rare book.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days');
 
 -- Populate image_ table
 INSERT INTO image_ (id_auction, image_) VALUES
-(1, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(2, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(3, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(4, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(5, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(6, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(7, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(8, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(9, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex')),
-(10, decode('89504E470D0A1A0A0000000D49484452000000010000000108020000009077F99A0000000A49444154789C6360000002000100A5F5A6A00000000049454E44AE426082', 'hex'));
-
--- Populate notification_ table
-INSERT INTO notification_ (id_user, id_auction, id_review, id_bid, date_, content, done) VALUES
-(1, 1, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(2, 2, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(3, 3, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(4, 4, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(5, 5, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(6, 6, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(7, 7, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(8, 8, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(9, 9, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE),
-(10, 10, NULL, NULL, CURRENT_TIMESTAMP, 'Your auction has started.', FALSE);
+(1, 'image1'),
+(2, 'image2'),
+(3, 'image3'),
+(4, 'image4'),
+(5, 'image5'),
+(6, 'image6'),
+(7, 'image7'),
+(8, 'image8'),
+(9, 'image9'),
+(10, 'image10');
 
 -- Populate bid table
-INSERT INTO bid (amount, date_) VALUES
-(150.00, CURRENT_TIMESTAMP),
-(6000.00, CURRENT_TIMESTAMP),
-(250.00, CURRENT_TIMESTAMP),
-(900.00, CURRENT_TIMESTAMP),
-(350.00, CURRENT_TIMESTAMP),
-(200.00, CURRENT_TIMESTAMP),
-(300.00, CURRENT_TIMESTAMP),
-(450.00, CURRENT_TIMESTAMP),
-(550.00, CURRENT_TIMESTAMP),
-(30.00, CURRENT_TIMESTAMP);
-
--- Populate transaction_ table
-INSERT INTO transaction_ (id_bid, paymentmethod) VALUES
-(1, 'Credit Card'),
-(2, 'PayPal'),
-(3, 'Credit Card'),
-(4, 'PayPal'),
-(5, 'Credit Card'),
-(6, 'PayPal'),
-(7, 'Credit Card'),
-(8, 'PayPal'),
-(9, 'Credit Card'),
-(10, 'PayPal');
+INSERT INTO bid (amount, id_user, id_auction, date_) VALUES
+(150.00, 1, 1, CURRENT_TIMESTAMP),
+(5500.00, 2, 2, CURRENT_TIMESTAMP),
+(250.00, 3, 3, CURRENT_TIMESTAMP),
+(900.00, 4, 4, CURRENT_TIMESTAMP),
+(350.00, 5, 5, CURRENT_TIMESTAMP),
+(200.00, 6, 6, CURRENT_TIMESTAMP),
+(300.00, 7, 7, CURRENT_TIMESTAMP),
+(450.00, 8, 8, CURRENT_TIMESTAMP),
+(600.00, 9, 9, CURRENT_TIMESTAMP),
+(30.00, 10, 10, CURRENT_TIMESTAMP);
 
 -- Populate review table
 INSERT INTO review (id_user, id_auction, content, rating, date_) VALUES
-(1, 1, 'Great auction!', 5, CURRENT_TIMESTAMP),
-(2, 2, 'Not bad.', 4, CURRENT_TIMESTAMP),
-(3, 3, 'Excellent!', 5, CURRENT_TIMESTAMP),
-(4, 4, 'Good.', 4, CURRENT_TIMESTAMP),
-(5, 5, 'Average.', 3, CURRENT_TIMESTAMP),
-(6, 6, 'Poor.', 2, CURRENT_TIMESTAMP),
-(7, 7, 'Terrible.', 1, CURRENT_TIMESTAMP),
-(8, 8, 'Fantastic!', 5, CURRENT_TIMESTAMP),
-(9, 9, 'Very good.', 4, CURRENT_TIMESTAMP),
-(10, 10, 'Okay.', 3, CURRENT_TIMESTAMP);
+(1, 1, 'Great item!', 5, CURRENT_TIMESTAMP),
+(2, 2, 'Fast shipping.', 4, CURRENT_TIMESTAMP),
+(3, 3, 'Good quality.', 3, CURRENT_TIMESTAMP),
+(4, 4, 'Item as described.', 5, CURRENT_TIMESTAMP),
+(5, 5, 'Fast delivery.', 4, CURRENT_TIMESTAMP),
+(6, 6, 'Nice item.', 3, CURRENT_TIMESTAMP),
+(7, 7, 'Good seller.', 5, CURRENT_TIMESTAMP),
+(8, 8, 'Great communication.', 4, CURRENT_TIMESTAMP),
+(9, 9, 'Fast payment.', 3, CURRENT_TIMESTAMP),
+(10, 10, 'Good buyer.', 5, CURRENT_TIMESTAMP);
 
 -- Populate watchlist table
 INSERT INTO watchlist (added_date) VALUES
@@ -408,6 +396,10 @@ INSERT INTO watchlist (added_date) VALUES
 (CURRENT_TIMESTAMP);
 
 -- Populate item table
+
+INSERT INTO category (category, description_) VALUES
+('Antiques', 'Items that are over 100 years old.'),
+('Collectibles', 'Items that are rare and valuable.');
 INSERT INTO item (id_category) VALUES
 (1),
 (2),
@@ -419,68 +411,31 @@ INSERT INTO item (id_category) VALUES
 (2),
 (1),
 (2);
-
--- Populate category table
-INSERT INTO category (category, description_) VALUES
-('Antiques', 'Old and valuable items.'),
-('Vehicles', 'Cars, bikes, and other vehicles.'),
-('Electronics', 'Gadgets and devices.'),
-('Books', 'Printed and digital books.'),
-('Furniture', 'Home and office furniture.'),
-('Clothing', 'Apparel and accessories.'),
-(''Toys', 'Children\'s toys and games.'),
-('Sports', 'Sports equipment and gear.'),
-('Music', 'Musical instruments and accessories.'),
-('Art', 'Paintings, sculptures, and other art.');
-
--- Populate item_category table
 INSERT INTO item_category (id_item, id_category) VALUES
 (1, 1),
 (2, 2),
-(3, 3),
-(4, 4),
-(5, 5),
-(6, 6),
-(7, 7),
-(8, 8),
-(9, 9),
-(10, 10);
+(3, 1),
+(4, 2),
+(5, 1),
+(6, 2),
+(7, 1),
+(8, 2),
+(9, 1),
+(10, 2);
 
--- Populate report table
-INSERT INTO report (id_auction, id_user, type_, description_, state_, date_) VALUES
-(1, 1, 'Fraud', 'Suspicious activity.', 'Waiting', CURRENT_TIMESTAMP),
-(2, 2, 'Misleading', 'Description does not match the item.', 'Waiting', CURRENT_TIMESTAMP),
-(3, 3, 'Spam', 'Unwanted or irrelevant content.', 'Waiting', CURRENT_TIMESTAMP),
-(4, 4, 'Harassment', 'Inappropriate behavior.', 'Waiting', CURRENT_TIMESTAMP),
-(5, 5, 'Scam', 'Attempt to deceive.', 'Waiting', CURRENT_TIMESTAMP),
-(6, 6, 'Fake', 'Counterfeit item.', 'Waiting', CURRENT_TIMESTAMP),
-(7, 7, 'Offensive', 'Inappropriate content.', 'Waiting', CURRENT_TIMESTAMP),
-(8, 8, 'Illegal', 'Violation of laws.', 'Waiting', CURRENT_TIMESTAMP),
-(9, 9, 'Other', 'Other issues.', 'Waiting', CURRENT_TIMESTAMP),
-(10, 10, 'Violation', 'Violation of terms.', 'Waiting', CURRENT_TIMESTAMP);
 
--- Populate auction_bid_user table
-INSERT INTO auction_bid_user (id_auction, id_bid, id_user) VALUES
-(1, 1, 1),
-(2, 2, 2),
-(3, 3, 3),
-(4, 4, 4),
-(5, 5, 5),
-(6, 6, 6),
-(7, 7, 7),
-(8, 8, 8),
-(9, 9, 9),
-(10, 10, 10);
+BEGIN;
+-- Insert auction
+INSERT INTO auction (title, description_, startdate, enddate, reserveprice, status_, suspend_)
+VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE);
 
--- Populate auction_watchlist_user table
-INSERT INTO auction_watchlist_user (id_auction, id_watchlist, id_user) VALUES
-(1, 1, 1),
-(2, 2, 2),
-(3, 3, 3),
-(4, 4, 4),
-(5, 5, 5),
-(6, 6, 6),
-(7, 7, 7),
-(8, 8, 8),
-(9, 9, 9),
-(10, 10, 10);
+-- Insert item associated with the auction
+INSERT INTO item (id_category)
+VALUES (1);
+
+-- Insert category if it doesn’t exist
+INSERT INTO category (id, category, description_)
+VALUES (1, 'Sample Category', 'Sample Description')
+ON CONFLICT (id) DO NOTHING;
+
+COMMIT;
