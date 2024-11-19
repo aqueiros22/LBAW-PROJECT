@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Notification extends Model
+{
+    use HasFactory;
+
+    protected $table = 'notification_';
+
+    protected $fillable = [
+        'id_user',
+        'id_auction',
+        'id_review',
+        'id_bid',
+        'date_',
+        'content',
+        'done',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_user');
+    }
+
+    public function auction(): BelongsTo
+    {
+        return $this->belongsTo(Auction::class, 'id_auction');
+    }
+
+    public function review(): BelongsTo
+    {
+        return $this->belongsTo(Review::class, 'id_review');
+    }
+
+    public function bid(): BelongsTo
+    {
+        return $this->belongsTo(Bid::class, 'id_bid');
+    }
+}

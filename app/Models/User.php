@@ -2,58 +2,49 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
-
-// Added to define Eloquent relationships.
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class User extends Authenticatable
+class User extends Model
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory;
 
-    // Don't add create and update timestamps in database.
-    public $timestamps  = false;
+    protected $table = 'users';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
-        'name',
+        'name_',
         'email',
-        'password',
+        'password_',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-        'password' => 'hashed',
-    ];
-
-    /**
-     * Get the cards for a user.
-     */
-    public function cards(): HasMany
+    public function bids(): HasMany
     {
-        return $this->hasMany(Card::class);
+        return $this->hasMany(Bid::class, 'id_user');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'id_user');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'id_user');
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'id_user');
+    }
+
+    public function watchlists(): HasMany
+    {
+        return $this->hasMany(Watchlist::class, 'id_user');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'id_user');
     }
 }

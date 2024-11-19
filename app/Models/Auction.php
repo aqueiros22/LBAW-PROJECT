@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Auction extends Model
+{
+    use HasFactory;
+
+    protected $table = 'auction';
+
+    protected $fillable = [
+        'title',
+        'reserveprice',
+        'description_',
+        'status_',
+        'suspend_',
+        'startdate',
+        'enddate',
+    ];
+
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class, 'id_auction');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'id_auction');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'id_auction');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'id_auction');
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(Image::class, 'id_auction');
+    }
+}
