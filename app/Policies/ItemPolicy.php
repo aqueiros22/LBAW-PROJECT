@@ -1,45 +1,31 @@
 <?php
-
 namespace App\Policies;
 
-use App\Models\User;
-use App\Models\Card;
 use App\Models\Item;
+use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class ItemPolicy
 {
-    /**
-     * Create a new policy instance.
-     */
-    public function __construct()
+    use HandlesAuthorization;
+
+    public function viewAny(User $user)
     {
-        //
+        return true;
     }
 
-    /**
-     * Determine if a user can create an item.
-     */
-    public function create(User $user, Item $item): bool
+    public function create(User $user)
     {
-        // User can only create items in cards they own.
-        return $user->id === $item->card->user_id;
+        return $user->is_admin;
     }
 
-    /**
-     * Determine if a user can update an item.
-     */
-    public function update(User $user, Item $item): bool
+    public function update(User $user, Item $item)
     {
-        // User can only update items in cards they own.
-        return $user->id === $item->card->user_id;
+        return $user->is_admin;
     }
 
-    /**
-     * Determine if a user can delete an item.
-     */
-    public function delete(User $user, Item $item): bool
+    public function delete(User $user, Item $item)
     {
-        // User can only delete items in cards they own.
-        return $user->id === $item->card->user_id;
+        return $user->is_admin;
     }
 }
