@@ -45,6 +45,7 @@ CREATE TABLE users (
     name_ VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_ VARCHAR(255) NOT NULL
+    remembertoken VARCHAR(255),
 );
 
 CREATE TABLE registered_user (
