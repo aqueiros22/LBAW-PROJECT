@@ -1,68 +1,34 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 use App\Models\Item;
 
 class ItemController extends Controller
 {
-    /**
-     * Creates a new item.
-     */
-    public function create(Request $request, $card_id)
+    public function index()
     {
-        // Create a blank new item.
-        $item = new Item();
-
-        // Set item's card.
-        $item->card_id = $card_id;
-
-        // Check if the current user is authorized to create this item.
-        $this->authorize('create', $item);
-
-        // Set item details.
-        $item->done = false;
-        $item->description = $request->input('description');
-
-        // Save the item and return it as JSON.
-        $item->save();
-        return response()->json($item);
+        $items = Item::all();
+        return view('items.index', compact('items'));
     }
 
-    /**
-     * Updates the state of an individual item.
-     */
+    public function store(Request $request)
+    {
+        $item = Item::create($request->all());
+        return redirect()->back();
+    }
+
     public function update(Request $request, $id)
     {
-        // Find the item.
-        $item = Item::find($id);
-
-        // Check if the current user is authorized to update this item.
-        $this->authorize('update', $item);
-
-        // Update the done property of the item.
-        $item->done = $request->input('done');
-
-        // Save the item and return it as JSON.
-        $item->save();
-        return response()->json($item);
+        $item = Item::findOrFail($id);
+        $item->update($request->all());
+        return redirect()->back();
     }
 
-    /**
-     * Deletes a specific item.
-     */
-    public function delete(Request $request, $id)
+    public function destroy($id)
     {
-        // Find the item.
-        $item = Item::find($id);
-
-        // Check if the current user is authorized to delete this item.
-        $this->authorize('delete', $item);
-
-        // Delete the item and return it as JSON.
+        $item = Item::findOrFail($id);
         $item->delete();
-        return response()->json($item);
+        return redirect()->back();
     }
 }

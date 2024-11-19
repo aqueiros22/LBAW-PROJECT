@@ -2,8 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\CardController;
+use App\Http\Controllers\AuctionController;
+use App\Http\Controllers\BidController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\WatchlistController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ReportController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -22,25 +29,73 @@ use App\Http\Controllers\Auth\RegisterController;
 // Home
 Route::redirect('/', '/login');
 
-// Cards
-Route::controller(CardController::class)->group(function () {
-    Route::get('/cards', 'list')->name('cards');
-    Route::get('/cards/{id}', 'show');
+// Auctions
+Route::controller(AuctionController::class)->group(function () {
+    Route::get('/auctions', 'index')->name('auctions');
+    Route::get('/auctions/{id}', 'show');
+    Route::post('/auctions', 'store');
+    Route::put('/auctions/{id}', 'update');
+    Route::delete('/auctions/{id}', 'destroy');
 });
 
-
-// API
-Route::controller(CardController::class)->group(function () {
-    Route::put('/api/cards', 'create');
-    Route::delete('/api/cards/{card_id}', 'delete');
+// Bids
+Route::controller(BidController::class)->group(function () {
+    Route::post('/bids', 'store');
+    Route::delete('/bids/{id}', 'destroy');
 });
 
+// Reviews
+Route::controller(ReviewController::class)->group(function () {
+    Route::post('/reviews', 'store');
+    Route::put('/reviews/{id}', 'update');
+    Route::delete('/reviews/{id}', 'destroy');
+});
+
+// Notifications
+Route::controller(NotificationController::class)->group(function () {
+    Route::get('/notifications', 'index');
+    Route::get('/notifications/{id}', 'show');
+    Route::post('/notifications', 'store');
+    Route::put('/notifications/{id}', 'update');
+    Route::delete('/notifications/{id}', 'destroy');
+});
+
+// Transactions
+Route::controller(TransactionController::class)->group(function () {
+    Route::post('/transactions', 'store');
+    Route::get('/transactions/{id}', 'show');
+});
+
+// Watchlists
+Route::controller(WatchlistController::class)->group(function () {
+    Route::get('/watchlists', 'index');
+    Route::post('/watchlists', 'store');
+    Route::delete('/watchlists/{id}', 'destroy');
+});
+
+// Categories
+Route::controller(CategoryController::class)->group(function () {
+    Route::get('/categories', 'index');
+    Route::post('/categories', 'store');
+    Route::put('/categories/{id}', 'update');
+    Route::delete('/categories/{id}', 'destroy');
+});
+
+// Items
 Route::controller(ItemController::class)->group(function () {
-    Route::put('/api/cards/{card_id}', 'create');
-    Route::post('/api/item/{id}', 'update');
-    Route::delete('/api/item/{id}', 'delete');
+    Route::get('/items', 'index');
+    Route::post('/items', 'store');
+    Route::put('/items/{id}', 'update');
+    Route::delete('/items/{id}', 'destroy');
 });
 
+// Reports
+Route::controller(ReportController::class)->group(function () {
+    Route::get('/reports', 'index');
+    Route::post('/reports', 'store');
+    Route::put('/reports/{id}', 'update');
+    Route::delete('/reports/{id}', 'destroy');
+});
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {
