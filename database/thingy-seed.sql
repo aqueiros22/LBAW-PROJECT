@@ -1,4 +1,4 @@
-create schema if not exists lbaw24123;
+CREATE SCHEMA IF NOT EXISTS lbaw24123;
 
 SET search_path TO lbaw24123;
 
@@ -38,13 +38,12 @@ DROP INDEX IF EXISTS auction_userid CASCADE;
 DROP INDEX IF EXISTS bid_auctionid CASCADE;
 DROP INDEX IF EXISTS auction_search_idx CASCADE;
 
-
-
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    name_ VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
-    password_ VARCHAR(255) NOT NULL
+    password VARCHAR(255) NOT NULL,
+    remember_token VARCHAR
 );
 
 CREATE TABLE registered_user (
@@ -65,7 +64,7 @@ CREATE TABLE auction (
     description_ TEXT NOT NULL,
     status_ VARCHAR(50) NOT NULL,
     suspend_ BOOLEAN DEFAULT FALSE,
-    startdate DATE NOT NULL ,
+    startdate DATE NOT NULL,
     enddate DATE NOT NULL CHECK (enddate > startdate)
 );
 
@@ -75,7 +74,6 @@ CREATE TABLE image_ (
     image_ BYTEA NOT NULL
 );
 
-
 CREATE TABLE bid (
     id SERIAL PRIMARY KEY,
     amount DECIMAL(10, 2) NOT NULL,
@@ -83,6 +81,7 @@ CREATE TABLE bid (
     id_auction INT NOT NULL REFERENCES auction(id),
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
 CREATE TABLE review (
     id SERIAL PRIMARY KEY,
     id_user INT REFERENCES users(id),
@@ -91,6 +90,7 @@ CREATE TABLE review (
     rating INT NOT NULL CHECK (rating > 0 AND rating <= 5),
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
 CREATE TABLE notification_ (
     id SERIAL PRIMARY KEY,
     id_user INT NOT NULL REFERENCES users(id),
@@ -109,20 +109,17 @@ CREATE TABLE transaction_ (
     paymentmethod VARCHAR(50) NOT NULL
 );
 
-
-
 CREATE TABLE watchlist (
     id SERIAL PRIMARY KEY,
     added_date DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-
-
 
 CREATE TABLE category (
     id SERIAL PRIMARY KEY,
     category VARCHAR(255) NOT NULL,
     description_ TEXT NOT NULL
 );
+
 CREATE TABLE item (
     id SERIAL PRIMARY KEY,
     id_category INT REFERENCES category(id)
@@ -141,7 +138,7 @@ CREATE TABLE report (
     type_ VARCHAR(50) NOT NULL,
     description_ TEXT NOT NULL,
     state_ VARCHAR(50) DEFAULT 'Waiting' NOT NULL,
-    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL 
+    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 CREATE TABLE auction_bid_user (
@@ -157,14 +154,12 @@ CREATE TABLE auction_watchlist_user (
     id_user INT NOT NULL REFERENCES users(id),
     PRIMARY KEY (id_auction, id_watchlist, id_user)
 );
---indexes
 
-
-CREATE INDEX user_userid ON users USING btree (id); 
+-- Indexes
+CREATE INDEX user_userid ON users USING btree (id);
 CLUSTER users USING user_userid;
 
 CREATE INDEX auction_userid ON auction USING hash (id);
-
 CREATE INDEX bid_auctionid ON bid USING btree (id);
 
 ALTER TABLE auction
@@ -172,34 +167,33 @@ ADD COLUMN tsvectors TSVECTOR;
 
 CREATE FUNCTION auction_search_update() RETURNS TRIGGER AS $$
 BEGIN
- IF TG_OP = 'INSERT' THEN
+    IF TG_OP = 'INSERT' THEN
         NEW.tsvectors = (
-         setweight(to_tsvector('english', NEW.title), 'A') ||
-         setweight(to_tsvector('english', NEW.description_), 'B')
+            setweight(to_tsvector('english', NEW.title), 'A') ||
+            setweight(to_tsvector('english', NEW.description_), 'B')
         );
- ELSIF TG_OP = 'UPDATE' THEN
-         IF (NEW.title <> OLD.title OR NEW.description_ <> OLD.description_) THEN
-           NEW.tsvectors = (
-             setweight(to_tsvector('english', NEW.title), 'A') ||
-             setweight(to_tsvector('english', NEW.description_), 'B')
-           );
-         END IF;
- END IF;
- RETURN NEW;
+    ELSIF TG_OP = 'UPDATE' THEN
+        IF (NEW.title <> OLD.title OR NEW.description_ <> OLD.description_) THEN
+            NEW.tsvectors = (
+                setweight(to_tsvector('english', NEW.title), 'A') ||
+                setweight(to_tsvector('english', NEW.description_), 'B')
+            );
+        END IF;
+    END IF;
+    RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER auction_search_update
- BEFORE INSERT OR UPDATE ON auction
- FOR EACH ROW
- EXECUTE PROCEDURE auction_search_update();
+BEFORE INSERT OR UPDATE ON auction
+FOR EACH ROW
+EXECUTE PROCEDURE auction_search_update();
 
 CREATE INDEX auction_search_idx ON auction USING GIN (tsvectors);
 
---triggers
-
+-- Triggers
 CREATE FUNCTION check_bid_timing() RETURNS TRIGGER AS $$
 BEGIN
-    IF NEW.date_ < (SELECT startdate FROM auction WHERE id = NEW.id_auction) 
+    IF NEW.date_ < (SELECT startdate FROM auction WHERE id = NEW.id_auction)
        OR NEW.date_ > (SELECT enddate FROM auction WHERE id = NEW.id_auction) THEN
         RAISE EXCEPTION 'Bids can only be placed within the auction’s active period.';
     END IF;
@@ -208,9 +202,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER bid_timing_trigger
-    BEFORE INSERT ON bid
-    FOR EACH ROW
-    EXECUTE FUNCTION check_bid_timing();
+BEFORE INSERT ON bid
+FOR EACH ROW
+EXECUTE FUNCTION check_bid_timing();
 
 CREATE FUNCTION close_auction() RETURNS TRIGGER AS $$
 BEGIN
@@ -222,9 +216,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER auction_close_trigger
-    BEFORE UPDATE OF enddate ON auction
-    FOR EACH ROW
-    EXECUTE FUNCTION close_auction();
+BEFORE UPDATE OF enddate ON auction
+FOR EACH ROW
+EXECUTE FUNCTION close_auction();
 
 CREATE FUNCTION validate_transaction() RETURNS TRIGGER AS $$
 BEGIN
@@ -239,9 +233,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER transaction_validation_trigger
-    BEFORE INSERT ON transaction_
-    FOR EACH ROW
-    EXECUTE FUNCTION validate_transaction();
+BEFORE INSERT ON transaction_
+FOR EACH ROW
+EXECUTE FUNCTION validate_transaction();
 
 CREATE FUNCTION auction_notification() RETURNS TRIGGER AS $$
 BEGIN
@@ -259,31 +253,31 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER auction_notification_trigger
-    AFTER UPDATE OF status_ ON auction
-    FOR EACH ROW
-    WHEN (NEW.status_ = 'Closed')
-    EXECUTE FUNCTION auction_notification();
+AFTER UPDATE OF status_ ON auction
+FOR EACH ROW
+WHEN (NEW.status_ = 'Closed')
+EXECUTE FUNCTION auction_notification();
 
 CREATE FUNCTION watchlist_bid_notification() RETURNS TRIGGER AS $$
 BEGIN
     INSERT INTO notification_ (id_user, id_auction, content, date_, done)
-    SELECT id_user, NEW.id_auction, 
-           'A new bid has been placed on an auction you are watching.', 
+    SELECT id_user, NEW.id_auction,
+           'A new bid has been placed on an auction you are watching.',
            CURRENT_TIMESTAMP,
            FALSE
     FROM auction_watchlist_user
     WHERE id_auction = NEW.id_auction;
-    
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER watchlist_bid_trigger
-    AFTER INSERT ON bid
-    FOR EACH ROW
-    EXECUTE FUNCTION watchlist_bid_notification();
+AFTER INSERT ON bid
+FOR EACH ROW
+EXECUTE FUNCTION watchlist_bid_notification();
 
---transactions
+-- Transactions
 BEGIN TRANSACTION;
 
 -- Consultas de leitura
@@ -302,20 +296,18 @@ LIMIT 10;
 
 END TRANSACTION;
 
-
 -- Populate users table
-
-INSERT INTO users (name_, email, password_) VALUES
-('John Doe', 'john.doe@example.com', 'password123'),
-('Jane Smith', 'jane.smith@example.com', 'password456'),
-('Alice Johnson', 'alice.johnson@example.com', 'password789'),
-('Bob Brown', 'bob.brown@example.com', 'password101'),
-('Charlie Davis', 'charlie.davis@example.com', 'password102'),
-('Diana Evans', 'diana.evans@example.com', 'password103'),
-('Eve Foster', 'eve.foster@example.com', 'password104'),
-('Frank Green', 'frank.green@example.com', 'password105'),
-('Grace Harris', 'grace.harris@example.com', 'password106'),
-('Hank Irving', 'hank.irving@example.com', 'password107');
+INSERT INTO users (name, email, password) VALUES
+('John Doe','admin@example.com','$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
+('Jane Smith', 'jane.smith@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Alice Johnson', 'alice.johnson@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Bob Brown', 'bob.brown@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Charlie Davis', 'charlie.davis@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Diana Evans', 'diana.evans@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Eve Foster', 'eve.foster@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Frank Green', 'frank.green@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Grace Harris', 'grace.harris@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Hank Irving', 'hank.irving@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K');
 
 -- Populate registered_user table
 INSERT INTO registered_user (id_user, user_reviewed) VALUES
@@ -396,7 +388,6 @@ INSERT INTO watchlist (added_date) VALUES
 (CURRENT_TIMESTAMP);
 
 -- Populate item table
-
 INSERT INTO category (category, description_) VALUES
 ('Antiques', 'Items that are over 100 years old.'),
 ('Collectibles', 'Items that are rare and valuable.');
@@ -422,7 +413,6 @@ INSERT INTO item_category (id_item, id_category) VALUES
 (8, 2),
 (9, 1),
 (10, 2);
-
 
 BEGIN;
 -- Insert auction

@@ -34,7 +34,7 @@ class RegisterController extends Controller
         ]);
 
         User::create([
-            'name' => $request->name,
+            'nam_' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password)
         ]);
@@ -42,7 +42,7 @@ class RegisterController extends Controller
         $credentials = $request->only('email', 'password');
         Auth::attempt($credentials);
         $request->session()->regenerate();
-        return redirect()->route('cards')
+        return redirect()->route('auctions')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

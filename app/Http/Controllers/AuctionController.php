@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -9,13 +10,13 @@ class AuctionController extends Controller
     public function index()
     {
         $auctions = Auction::all();
-        return view('auctions.index', compact('auctions'));
+        return view('pages.index', compact('auctions'));
     }
 
     public function show($id)
     {
         $auction = Auction::findOrFail($id);
-        return view('auctions.show', compact('auction'));
+        return view('pages/auctions.show', compact('auction'));
     }
 
     public function store(Request $request)

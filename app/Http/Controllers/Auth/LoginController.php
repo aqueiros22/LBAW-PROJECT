@@ -1,28 +1,26 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-
 use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-
     /**
      * Display a login form.
      */
-    public function showLoginForm()
+    public function showLoginForm(): View|RedirectResponse
     {
+        
         if (Auth::check()) {
-            return redirect('/cards');
+            return view('pages.auctions.index');
         } else {
             return view('auth.login');
-        }
+       }
     }
 
     /**
@@ -34,13 +32,13 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
- 
+
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
- 
-            return redirect()->intended('/cards');
+
+            return redirect()->intended('pages.auctions.index');
         }
- 
+
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
@@ -49,12 +47,12 @@ class LoginController extends Controller
     /**
      * Log out the user from application.
      */
-    public function logout(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect()->route('login')
             ->withSuccess('You have logged out successfully!');
-    } 
+    }
 }
