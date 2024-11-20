@@ -9,7 +9,7 @@ class AuctionController extends Controller
 {
     public function index()
     {
-        $auctions = Auction::all();
+        $auctions = Auction::with('user')->get();
         return view('pages.auctions.index', compact('auctions'));
     }
 

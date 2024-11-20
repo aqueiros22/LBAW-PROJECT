@@ -65,7 +65,8 @@ CREATE TABLE auction (
     status_ VARCHAR(50) NOT NULL,
     suspend_ BOOLEAN DEFAULT FALSE,
     startdate DATE NOT NULL,
-    enddate DATE NOT NULL CHECK (enddate > startdate)
+    enddate DATE NOT NULL CHECK (enddate > startdate),
+    id_user INT NOT NULL REFERENCES users(id)
 );
 
 CREATE TABLE image_ (
@@ -323,17 +324,17 @@ INSERT INTO registered_user (id_user, user_reviewed) VALUES
 (10, FALSE);
 
 -- Populate auction table
-INSERT INTO auction (title, reserveprice, description_, status_, startdate, enddate) VALUES
-('Antique Vase', 50.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days'),
-('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days'),
-('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days'),
-('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days'),
-('Smartphone', 300.00, 'A latest model smartphone.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '3 days'),
-('Watch', 150.00, 'A luxury watch.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '8 days'),
-('Bicycle', 250.00, 'A mountain bike.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '6 days'),
-('Guitar', 400.00, 'An electric guitar.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days'),
-('Camera', 500.00, 'A DSLR camera.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days'),
-('Book', 20.00, 'A rare book.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days');
+INSERT INTO auction (title, reserveprice, description_, status_, startdate, enddate, id_user) VALUES
+('Antique Vase', 50.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days',1),
+('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days',2),
+('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days',3),
+('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days',4),
+('Smartphone', 300.00, 'A latest model smartphone.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '3 days',5),
+('Watch', 150.00, 'A luxury watch.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '8 days',6),
+('Bicycle', 250.00, 'A mountain bike.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '6 days',7),
+('Guitar', 400.00, 'An electric guitar.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days',8),
+('Camera', 500.00, 'A DSLR camera.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
+('Book', 20.00, 'A rare book.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10);
 
 -- Populate image_ table
 INSERT INTO image_ (id_auction, image_) VALUES
@@ -416,8 +417,8 @@ INSERT INTO item_category (id_item, id_category) VALUES
 
 BEGIN;
 -- Insert auction
-INSERT INTO auction (title, description_, startdate, enddate, reserveprice, status_, suspend_)
-VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE);
+INSERT INTO auction (title, description_, startdate, enddate, reserveprice, status_, suspend_, id_user)
+VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE, 1);
 
 -- Insert item associated with the auction
 INSERT INTO item (id_category)

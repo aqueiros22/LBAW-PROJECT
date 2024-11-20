@@ -46,4 +46,8 @@ class Auction extends Model
     {
         return $this->hasMany(Image::class, 'id_auction');
     }
+    public function user()
+{
+    return $this->belongsTo(User::class, 'id_user');
+}
 }
