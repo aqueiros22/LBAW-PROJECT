@@ -16,11 +16,7 @@ class LoginController extends Controller
     public function showLoginForm(): View|RedirectResponse
     {
         
-        if (Auth::check()) {
-            return view('pages.auctions.index');
-        } else {
-            return view('auth.login');
-       }
+        return view('auth.login');
     }
 
     /**
