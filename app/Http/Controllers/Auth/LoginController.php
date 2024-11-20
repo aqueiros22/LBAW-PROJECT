@@ -36,7 +36,7 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('pages.auctions.index');
+            return redirect()->intended('/auctions');
         }
 
         return back()->withErrors([

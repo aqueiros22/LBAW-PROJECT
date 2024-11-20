@@ -10,7 +10,7 @@ class AuctionController extends Controller
     public function index()
     {
         $auctions = Auction::all();
-        return view('pages.index', compact('auctions'));
+        return view('pages.auctions.index', compact('auctions'));
     }
 
     public function show($id)
