@@ -14,10 +14,11 @@ class AuctionController extends Controller
     }
 
     public function show($id)
-    {
-        $auction = Auction::findOrFail($id);
-        return view('pages/auctions.show', compact('auction'));
-    }
+{
+    $auction = Auction::with('user')->findOrFail($id);
+    return view('pages.auctions.show', compact('auction'));
+}
+
 
     public function store(Request $request)
     {

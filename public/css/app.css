@@ -42,7 +42,6 @@ main > header a.button:hover {
 
 /* Auctions Page */
 .container {
-  max-width: 1200px;
   margin: 2em auto;
   padding: 0 1em;
 }
@@ -54,7 +53,7 @@ h1 {
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, 1fr); /* 3 items per row */
   gap: 1.5em;
 }
 
@@ -88,4 +87,140 @@ h1 {
   margin: 0 0 1em;
 }
 
-  
+/* Responsiveness: Adjust for smaller screens */
+@media (max-width: 1200px) {
+  .columns {
+    grid-template-columns: repeat(2, 1fr); /* 2 items per row for medium screens */
+  }
+}
+
+@media (max-width: 768px) {
+  .columns {
+    grid-template-columns: 1fr; /* 1 item per row for small screens */
+  }
+}
+
+
+/* Show Page Styles */
+.container {
+  max-width: 1000px; /* Maintain reduced width */
+  margin: 2em auto; /* Center horizontally and add vertical spacing */
+  padding: 1.5em; /* Add extra padding for more height */
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center; /* Center-align content inside */
+}
+
+h1 {
+  color: #6c63ff;
+  font-size: 2.2rem; /* Larger title size */
+  margin-bottom: 1.5em;
+}
+
+.card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #f9f9f9;
+  padding: 2em; /* Add more padding for extra height */
+}
+
+.card-content {
+  text-align: left; /* Align text to the left inside the card */
+}
+
+.card-content p {
+  font-size: 1.5rem; /* Larger general text size */
+  line-height: 1.7; /* Improve readability with better spacing */
+  margin: 0.75em 0; /* Increase vertical spacing between paragraphs */
+}
+
+.card-content p.subtitle {
+  font-size: 2rem; /* Larger subtitle for emphasis */
+  color: #333;
+  font-weight: bold;
+}
+
+.card-content p:not(.subtitle) {
+  color: #555;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7em 1.4em; /* Slightly larger button for balance */
+  font-size: 1.2rem; /* Larger button text size */
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #fff;
+  background-color: #6c63ff;
+  border: none;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+  margin-top: 1.5em; /* Add spacing above button */
+}
+
+.button:hover {
+  background-color: #574bd9;
+}
+
+/* Ensure button is centered */
+.button.mt-4 {
+  margin: 1.5em auto; /* Center button horizontally */
+  display: block;
+}
+
+/* Timer container styles */
+#auction-timer {
+  font-size: 2rem;  /* Large text for the timer */
+  font-weight: bold; /* Make the timer text bold */
+  color: #000000;  /* Orange color for the timer */
+  text-align: center;  /* Center the timer text */
+  padding: 10px;
+  background-color: rgba(255, 34, 34, 0.1);  /* Light orange background */
+  border-radius: 5px;  /* Rounded corners */
+  display: inline-block;
+  margin-top: 20px;
+  width: auto;
+}
+
+/* When the auction ends, make the timer stand out */
+#auction-timer.ended {
+  color: #d32f2f;  /* Red color when auction ends */
+  background-color: rgba(211, 47, 47, 0.1);  /* Light red background */
+  font-size: 2.5rem;  /* Larger font when auction ends */
+  font-weight: bold;
+  text-transform: uppercase; /* Capitalize the text */
+  animation: fadeOut 2s ease-in-out forwards;  /* Add animation when auction ends */
+}
+
+/* Optional: animation to fade out or pulse after auction ends */
+@keyframes fadeOut {
+  0% {
+      opacity: 1;
+  }
+  100% {
+      opacity: 0;
+  }
+}
+
+/* Optional: Pulse effect when the auction is near the end (less than 5 minutes) */
+#auction-timer.warning {
+  animation: pulse 1s infinite;  /* Pulsing effect */
+  color: #fbc02d;  /* Yellow color */
+}
+
+/* Pulse effect animation */
+@keyframes pulse {
+  0% {
+      transform: scale(1);
+  }
+  50% {
+      transform: scale(1.1);
+  }
+  100% {
+      transform: scale(1);
+  }
+}
+

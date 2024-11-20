@@ -31,6 +31,8 @@ Route::redirect('/', '/login');
 
 // Auctions
 Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
+Route::get('/auction/{id}', [AuctionController::class, 'show'])->name('auction.show');
+
 
 
 // Bids

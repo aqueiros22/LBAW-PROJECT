@@ -179,3 +179,39 @@ function addEventListeners() {
   
   addEventListeners();
   
+  document.addEventListener('DOMContentLoaded', function () {
+    const auctionData = document.getElementById('auction-data');
+    const auctionEndDate = new Date(auctionData.getAttribute('data-enddate'));
+
+    function updateTimer() {
+        const now = new Date();
+        const timeDifference = auctionEndDate - now;
+
+        const timerElement = document.getElementById('auction-timer');
+
+        if (timeDifference <= 0) {
+            timerElement.innerHTML = 'Auction Ended';
+            timerElement.classList.add('ended');  // Add 'ended' class when auction ends
+            clearInterval(timerInterval); // Stop the timer once it's over
+        } else {
+            const hours = Math.floor(timeDifference / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
+
+            timerElement.innerHTML = `${hours}h ${minutes}m ${seconds}s`;
+
+            // Add a warning class if there are less than 5 minutes remaining
+            if (timeDifference <= 5 * 60 * 1000) {
+                timerElement.classList.add('warning');
+            } else {
+                timerElement.classList.remove('warning');
+            }
+        }
+    }
+
+    // Update timer every second
+    const timerInterval = setInterval(updateTimer, 1000);
+});
+
+
+
