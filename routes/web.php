@@ -30,13 +30,8 @@ use App\Http\Controllers\Auth\RegisterController;
 Route::redirect('/', '/login');
 
 // Auctions
-Route::controller(AuctionController::class)->group(function () {
-    Route::get('/auctions', 'index')->name('auctions');
-    Route::get('/auctions/{id}', 'show');
-    Route::post('/auctions', 'store');
-    Route::put('/auctions/{id}', 'update');
-    Route::delete('/auctions/{id}', 'destroy');
-});
+Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
+
 
 // Bids
 Route::controller(BidController::class)->group(function () {
@@ -107,4 +102,11 @@ Route::controller(LoginController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+use App\Models\Auction;
+
+Route::get('/test-db', function () {
+    $auctions = Auction::all();
+    return $auctions;
 });

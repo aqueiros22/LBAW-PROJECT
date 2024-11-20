@@ -324,7 +324,7 @@ INSERT INTO registered_user (id_user, user_reviewed) VALUES
 
 -- Populate auction table
 INSERT INTO auction (title, reserveprice, description_, status_, startdate, enddate) VALUES
-('Antique Vase', 100.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days'),
+('Antique Vase', 50.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days'),
 ('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days'),
 ('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days'),
 ('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days'),
