@@ -5,8 +5,8 @@
 @section('content')
     <div class="container">
         <h1 class="my-4">{{ $auction->title }}</h1>
-        <div class="card">
-            <div class="card-content">
+        <div class="auction">
+            <div class="auction-content">
                 <p class="subtitle">{{ $auction->description_ }}</p>
                 <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
                 <p>End Date: {{ $auction->enddate }}</p>

@@ -11,7 +11,17 @@
             <div class="columns is-multiline">
             @foreach ($auctions as $auction)
                 <div class="column is-one-third">
+                    <a href="{{ route('auction.show', $auction->id) }}">
                     <div class="auctions">
+                        <a href="{{ route('auction.show', $auction->id) }}">
+                        <div class="auctions-image">
+                            <a href="{{ route('auction.show', $auction->id) }}">
+                            @if ($auction->image)
+                                <img src="{{ asset($auction->image) }}" alt="Auction Image" class="img-fluid">
+                            @else
+                                <img src="https://diario.e-leiloes.com.br/wp-content/uploads/2024/08/diferencas-entre-leilao-judicial-leilao-extrajudicial.jpg" alt="Placeholder Image" class="img-fluid">
+                            @endif
+                        </div>
                         <div class="auctions-content">
                         <p class="title">
                             <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>

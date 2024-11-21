@@ -25,7 +25,7 @@
             <h1><a href="{{ url('/auctions') }}">QuickHammer</a></h1>
             @if (Auth::check())
                 <a class="button" href="{{ url('/logout') }}">Logout</a>
-                <span>{{ Auth::user()->name }}</span>
+                <a class="button" href="{{ route('profile.show') }}">{{ Auth::user()->name }}</a>
             @endif
         </header>
         <section id="content">
