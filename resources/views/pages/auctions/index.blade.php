@@ -23,7 +23,6 @@
                 </div>
             </div>
         </form>
-
         @if ($auctions->isEmpty())
             <p>No auctions available.</p>
         @else
@@ -51,7 +50,9 @@
                             <p>Created By: {{ $auction->user->name }}</p>
                         </div>
                     </div>
-                @endforeach
+                </div>
+            @endforeach
+
             </div>
         @endif
     </div>
