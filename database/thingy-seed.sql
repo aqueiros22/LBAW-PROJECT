@@ -119,7 +119,8 @@ CREATE TABLE category (
 
 CREATE TABLE item (
     id SERIAL PRIMARY KEY,
-    id_category INT REFERENCES category(id)
+    id_category INT NOT NULL REFERENCES category(id),
+    id_auction INT NOT NULL REFERENCES auction(id)
 );
 
 CREATE TABLE item_category (
@@ -376,17 +377,18 @@ INSERT INTO watchlist (added_date) VALUES
 INSERT INTO category (category, description_) VALUES
 ('Antiques', 'Items that are over 100 years old.'),
 ('Collectibles', 'Items that are rare and valuable.');
-INSERT INTO item (id_category) VALUES
-(1),
-(2),
-(1),
-(2),
-(1),
-(2),
-(1),
-(2),
-(1),
-(2);
+
+INSERT INTO item (id_category, id_auction) VALUES
+(1,1),
+(2,2),
+(1,3),
+(2,4),
+(1,5),
+(2,6),
+(1,7),
+(2,8),
+(1,9),
+(2,10);
 INSERT INTO item_category (id_item, id_category) VALUES
 (1, 1),
 (2, 2),
@@ -405,12 +407,12 @@ INSERT INTO auction (title, description_, startdate, enddate, reserveprice, stat
 VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE, 1);
 
 -- Insert item associated with the auction
-INSERT INTO item (id_category)
-VALUES (1);
+INSERT INTO item (id_category, id_auction)
+VALUES (1,11);
 
 -- Insert category if it doesn’t exist
 INSERT INTO category (id, category, description_)
-VALUES (1, 'Sample Category', 'Sample Description')
+VALUES (3, 'Sample Category', 'Sample Description')
 ON CONFLICT (id) DO NOTHING;
 
 COMMIT;

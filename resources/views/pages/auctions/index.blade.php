@@ -5,6 +5,25 @@
 @section('content')
     <div class="container">
         <h1 class="my-4">Auctions</h1>
+
+        <form method="GET" action="{{ route('auctions.index') }}">
+            <div class="field">
+                <label class="label" for="category">Filter by Category</label>
+                <div class="control">
+                    <div class="select">
+                        <select name="category_id" id="category" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" {{ $categoryId == $category->id ? 'selected' : '' }}>
+                                    {{ $category->category }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+
         @if ($auctions->isEmpty())
             <p>No auctions available.</p>
         @else
@@ -32,9 +51,7 @@
                             <p>Created By: {{ $auction->user->name }}</p>
                         </div>
                     </div>
-                </div>
-            @endforeach
-
+                @endforeach
             </div>
         @endif
     </div>
