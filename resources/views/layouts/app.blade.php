@@ -21,13 +21,15 @@
 </head>
 <body>
     <main>
-        <header>
-            <h1><a href="{{ url('/auctions') }}">QuickHammer</a></h1>
-            @if (Auth::check())
-                <a class="button" href="{{ url('/logout') }}">Logout</a>
+    <header>
+        <h1 class="site-name"><a href="{{ url('/auctions') }}">QuickHammer</a></h1>
+        @if (Auth::check())
+            <div class="user-info">
+                <a class="button logout-button" href="{{ url('/logout') }}">Logout</a>
                 <span>{{ Auth::user()->name }}</span>
-            @endif
-        </header>
+            </div>
+        @endif
+    </header>
         <section id="content">
             @yield('content')
         </section>

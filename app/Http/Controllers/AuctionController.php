@@ -10,20 +10,27 @@ class AuctionController extends Controller
 {
     public function index(Request $request)
     {
-        $categoryId = $request->input('category_id');
+        $categoryId = $request->get('category_id');
+        $search = $request->get('search');
+
+        $query = Auction::query();
 
         if ($categoryId) {
-            $auctions = Auction::whereHas('item', function ($query) use ($categoryId) {
-                $query->where('id_category', $categoryId);
-            })->with('user')->get();
-        } else {
-            $auctions = Auction::with('user')->get();
+            $query->whereHas('item', function ($q) use ($categoryId) {
+                $q->where('id_category', $categoryId);
+            });
         }
 
+        if ($search) {
+            $query->where('title', 'ILIKE', '%' . $search . '%');
+        }
+
+        $auctions = $query->with('user')->get();
         $categories = Category::all();
 
         return view('pages.auctions.index', compact('auctions', 'categories', 'categoryId'));
     }
+
 
 
     public function show($id)

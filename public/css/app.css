@@ -1,51 +1,63 @@
 /* General Styles */
 body {
-  background-color: #f8f9fa; /* Light background for a cleaner look */
-  color: #333; /* Neutral text color */
+  background-color: #f8f9fa;
+  color: #333;
   font-family: Arial, sans-serif;
   margin: 0;
 }
+
+button, .button {
+  background-color: #6c63ff;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  text-transform: uppercase;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
 
 /* Header */
 main > header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  background-color: #6c63ff; /* Purple header */
+  background-color: #6c63ff;
   color: #fff;
-  padding: 1em 2em;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 1em 2em 0em;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
 }
 
-main > header h1 a {
+.site-name a {
   color: #fff;
   text-decoration: none;
-  font-size: 1.5rem;
+  font-size: 3rem;
   font-weight: bold;
 }
 
+
+.user-info{
+  display: flex;
+  gap: 1em;
+}
+
+.user-info span{
+  padding-top: 0.8em;
+}
+
 main > header a.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: #fff;
   color: #6c63ff;
-  border: none;
-  padding: 0.5em 1em;
-  border-radius: 5px;
   text-transform: uppercase;
   font-size: 0.9rem;
   cursor: pointer;
-  text-decoration: none;
+  height: 2.5rem;
 }
 
-main > header a.button:hover {
-  background-color: #e0e0ff;
-}
 
 /* Auctions Page */
-.container {
-  margin: 2em auto;
-  padding: 0 1em;
-}
-
 h1 {
   color: #6c63ff;
   text-align: center;
@@ -53,20 +65,21 @@ h1 {
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 items per row */
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5em;
 }
 
-.auctions {
-  border: 1px solid #ddd;
+.auction {
+  border: 2px solid #ddd;
   border-radius: 8px;
   overflow: hidden;
   background-color: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+  padding: 1em; 
 }
 
-.auctions:hover {
+.auction:hover {
   transform: scale(1.02);
 }
 
@@ -74,11 +87,15 @@ h1 {
   padding: 1em;
 }
 
-.auctions-content p.title {
-  font-size: 1.25rem;
+.auction-content .title a {
+  color: #6c63ff;
   font-weight: bold;
-  color: #333;
-  margin: 0 0 0.5em;
+  text-decoration: none;
+  font-size: 1.5rem;
+}
+
+.auction-content .title a:hover {
+  text-decoration: underline;
 }
 
 .auctions-content p.subtitle {
@@ -87,34 +104,57 @@ h1 {
   margin: 0 0 1em;
 }
 
-/* Responsiveness: Adjust for smaller screens */
-@media (max-width: 1200px) {
+.filter-container {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  width: 100%;
+}
+
+.search-input {
+  width: 100%;
+}
+
+.category-select {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+
+
+@media (max-width: 768px) {
+  .filter-form {
+      flex-direction: column;
+      gap: 1em;
+  }
+
+  .search-input,
+  .category-select select {
+      flex: none;
+      width: 100%;
+  }
   .columns {
-    grid-template-columns: repeat(2, 1fr); /* 2 items per row for medium screens */
+    grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 768px) {
-  .columns {
-    grid-template-columns: 1fr; /* 1 item per row for small screens */
-  }
-}
 
 
 /* Show Page Styles */
 .container {
-  max-width: 1000px; /* Maintain reduced width */
-  margin: 2em auto; /* Center horizontally and add vertical spacing */
-  padding: 1.5em; /* Add extra padding for more height */
+  max-width: 1000px;
+  margin: 2em auto;
+  padding: 1.5em;
   background-color: #fff;
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  text-align: center; /* Center-align content inside */
+  text-align: center;
 }
 
 h1 {
   color: #6c63ff;
-  font-size: 2.2rem; /* Larger title size */
+  font-size: 2.2rem;
   margin-bottom: 1.5em;
 }
 
@@ -123,21 +163,21 @@ h1 {
   border-radius: 8px;
   overflow: hidden;
   background-color: #f9f9f9;
-  padding: 2em; /* Add more padding for extra height */
+  padding: 2em;
 }
 
 .card-content {
-  text-align: left; /* Align text to the left inside the card */
+  text-align: left;
 }
 
 .card-content p {
-  font-size: 1.5rem; /* Larger general text size */
-  line-height: 1.7; /* Improve readability with better spacing */
-  margin: 0.75em 0; /* Increase vertical spacing between paragraphs */
+  font-size: 1.5rem;
+  line-height: 1.7;
+  margin: 0.75em 0;
 }
 
 .card-content p.subtitle {
-  font-size: 2rem; /* Larger subtitle for emphasis */
+  font-size: 2rem;
   color: #333;
   font-weight: bold;
 }
@@ -148,8 +188,8 @@ h1 {
 
 .button {
   display: inline-block;
-  padding: 0.7em 1.4em; /* Slightly larger button for balance */
-  font-size: 1.2rem; /* Larger button text size */
+  padding: 0.7em 1.4em;
+  font-size: 1.2rem;
   text-transform: uppercase;
   font-weight: bold;
   color: #fff;
@@ -158,69 +198,66 @@ h1 {
   border-radius: 5px;
   text-decoration: none;
   transition: background-color 0.2s;
-  margin-top: 1.5em; /* Add spacing above button */
+  margin-top: 1.5em;
 }
 
 .button:hover {
   background-color: #574bd9;
 }
 
-/* Ensure button is centered */
 .button.mt-4 {
-  margin: 1.5em auto; /* Center button horizontally */
+  margin: 1.5em auto;
   display: block;
 }
 
-/* Timer container styles */
 #auction-timer {
-  font-size: 2rem;  /* Large text for the timer */
-  font-weight: bold; /* Make the timer text bold */
-  color: #000000;  /* Orange color for the timer */
-  text-align: center;  /* Center the timer text */
+  font-size: 2rem;
+  font-weight: bold;
+  color: #000000;
+  text-align: center;
   padding: 10px;
-  background-color: rgba(255, 34, 34, 0.1);  /* Light orange background */
-  border-radius: 5px;  /* Rounded corners */
+  background-color: rgba(255, 34, 34, 0.1);
+  border-radius: 5px;
   display: inline-block;
   margin-top: 20px;
   width: auto;
 }
 
-/* When the auction ends, make the timer stand out */
 #auction-timer.ended {
-  color: #d32f2f;  /* Red color when auction ends */
-  background-color: rgba(211, 47, 47, 0.1);  /* Light red background */
-  font-size: 2.5rem;  /* Larger font when auction ends */
+  color: #d32f2f;
+  background-color: rgba(211, 47, 47, 0.1);
+  font-size: 2.5rem;
   font-weight: bold;
-  text-transform: uppercase; /* Capitalize the text */
-  animation: fadeOut 2s ease-in-out forwards;  /* Add animation when auction ends */
+  text-transform: uppercase;
+  animation: fadeOut 2s ease-in-out forwards;
 }
 
-/* Optional: animation to fade out or pulse after auction ends */
 @keyframes fadeOut {
   0% {
-      opacity: 1;
+    opacity: 1;
   }
   100% {
-      opacity: 0;
+    opacity: 0;
   }
 }
 
-/* Optional: Pulse effect when the auction is near the end (less than 5 minutes) */
 #auction-timer.warning {
-  animation: pulse 1s infinite;  /* Pulsing effect */
-  color: #fbc02d;  /* Yellow color */
+  animation: pulse 1s infinite;
+  color: #fbc02d;
 }
 
-/* Pulse effect animation */
 @keyframes pulse {
   0% {
-      transform: scale(1);
+    transform: scale(1);
   }
   50% {
-      transform: scale(1.1);
+    transform: scale(1.1);
   }
   100% {
-      transform: scale(1);
+    transform: scale(1);
   }
 }
+
+
+
 

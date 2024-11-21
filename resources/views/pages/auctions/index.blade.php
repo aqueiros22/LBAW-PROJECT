@@ -6,11 +6,22 @@
     <div class="container">
         <h1 class="my-4">Auctions</h1>
 
-        <form method="GET" action="{{ route('auctions.index') }}">
-            <div class="field">
-                <label class="label" for="category">Filter by Category</label>
+        <form method="GET" action="{{ route('auctions.index') }}" class="filter-form">
+            <div class="field is-flex filter-container">
+                <div class="control is-expanded">
+                    <input 
+                        class="input search-input" 
+                        type="text" 
+                        name="search" 
+                        id="search" 
+                        value="{{ request('search') }}" 
+                        placeholder="Enter auction name..." 
+                        onkeypress="if(event.keyCode === 13) this.form.submit()"
+                    >
+                </div>
+
                 <div class="control">
-                    <div class="select">
+                    <div class="select category-select">
                         <select name="category_id" id="category" onchange="this.form.submit()">
                             <option value="">All Categories</option>
                             @foreach ($categories as $category)
