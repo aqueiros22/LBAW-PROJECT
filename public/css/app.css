@@ -226,7 +226,7 @@ h1 {
 .button {
   display: inline-block;
   padding: 0.7em 1.4em;
-  font-size: 1.2rem;
+  font-size: 1rem;
   text-transform: uppercase;
   font-weight: bold;
   color: #fff;
@@ -236,6 +236,24 @@ h1 {
   text-decoration: none;
   transition: background-color 0.2s;
   margin-top: 1.5em;
+  border: none;
+  cursor: pointer;
+}
+.btn-outline-secondary {
+  display: inline-block;
+  padding: 1.105em 1.4em;
+  font-size: 1rem;
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #fff;
+  background-color: #6c63ff;
+  border: none;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+  margin-top: 1.5em;
+  border: none;
+  cursor: pointer;
 }
 
 .button:hover {
