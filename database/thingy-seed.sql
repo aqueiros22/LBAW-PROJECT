@@ -66,23 +66,22 @@ CREATE TABLE auction (
     suspend_ BOOLEAN DEFAULT FALSE,
     startdate DATE NOT NULL,
     enddate DATE NOT NULL CHECK (enddate > startdate),
-    id_user INT NOT NULL REFERENCES users(id),
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     auction_image VARCHAR(255)
 );
-
 
 CREATE TABLE bid (
     id SERIAL PRIMARY KEY,
     amount DECIMAL(10, 2) NOT NULL,
-    id_user INT NOT NULL REFERENCES users(id),
-    id_auction INT NOT NULL REFERENCES auction(id),
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 CREATE TABLE review (
     id SERIAL PRIMARY KEY,
-    id_user INT REFERENCES users(id),
-    id_auction INT REFERENCES auction(id),
+    id_user INT REFERENCES users(id) ON DELETE CASCADE,
+    id_auction INT REFERENCES auction(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
     rating INT NOT NULL CHECK (rating > 0 AND rating <= 5),
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -90,10 +89,10 @@ CREATE TABLE review (
 
 CREATE TABLE notification_ (
     id SERIAL PRIMARY KEY,
-    id_user INT NOT NULL REFERENCES users(id),
-    id_auction INT NOT NULL REFERENCES auction(id),
-    id_review INT NOT NULL REFERENCES review(id),
-    id_bid INT NOT NULL REFERENCES bid(id),
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
+    id_review INT NOT NULL REFERENCES review(id) ON DELETE CASCADE,
+    id_bid INT NOT NULL REFERENCES bid(id) ON DELETE CASCADE,
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     content TEXT NOT NULL,
     done BOOLEAN DEFAULT FALSE
@@ -101,8 +100,8 @@ CREATE TABLE notification_ (
 
 CREATE TABLE transaction_ (
     id SERIAL PRIMARY KEY,
-    id_bid INT NOT NULL REFERENCES bid(id),
-    id_user INT NOT NULL REFERENCES users(id),
+    id_bid INT NOT NULL REFERENCES bid(id) ON DELETE CASCADE,
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     paymentmethod VARCHAR(50) NOT NULL
 );
 
@@ -119,20 +118,20 @@ CREATE TABLE category (
 
 CREATE TABLE item (
     id SERIAL PRIMARY KEY,
-    id_category INT NOT NULL REFERENCES category(id),
-    id_auction INT NOT NULL REFERENCES auction(id)
+    id_category INT NOT NULL REFERENCES category(id) ON DELETE CASCADE,
+    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE
 );
 
 CREATE TABLE item_category (
-    id_item INT NOT NULL REFERENCES item(id),
-    id_category INT NOT NULL REFERENCES category(id),
+    id_item INT NOT NULL REFERENCES item(id) ON DELETE CASCADE,
+    id_category INT NOT NULL REFERENCES category(id) ON DELETE CASCADE,
     PRIMARY KEY (id_item, id_category)
 );
 
 CREATE TABLE report (
     id SERIAL PRIMARY KEY,
-    id_auction INT NOT NULL REFERENCES auction(id),
-    id_user INT NOT NULL REFERENCES users(id),
+    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     type_ VARCHAR(50) NOT NULL,
     description_ TEXT NOT NULL,
     state_ VARCHAR(50) DEFAULT 'Waiting' NOT NULL,
@@ -140,18 +139,19 @@ CREATE TABLE report (
 );
 
 CREATE TABLE auction_bid_user (
-    id_auction INT NOT NULL REFERENCES auction(id),
-    id_bid INT NOT NULL REFERENCES bid(id),
-    id_user INT NOT NULL REFERENCES users(id),
+    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
+    id_bid INT NOT NULL REFERENCES bid(id) ON DELETE CASCADE,
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     PRIMARY KEY (id_auction, id_bid, id_user)
 );
 
 CREATE TABLE auction_watchlist_user (
-    id_auction INT NOT NULL REFERENCES auction(id),
-    id_watchlist INT NOT NULL REFERENCES watchlist(id),
-    id_user INT NOT NULL REFERENCES users(id),
+    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
+    id_watchlist INT NOT NULL REFERENCES watchlist(id) ON DELETE CASCADE,
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     PRIMARY KEY (id_auction, id_watchlist, id_user)
 );
+
 
 -- Indexes
 CREATE INDEX user_userid ON users USING btree (id);

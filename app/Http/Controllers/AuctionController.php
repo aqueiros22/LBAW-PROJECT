@@ -44,8 +44,8 @@ class AuctionController extends Controller
 
     public function create()
     {
-        $categories = Category::all(); // Fetch all categories
-        return view('pages.auctions.create', compact('categories')); // Pass categories to the view
+        $categories = Category::all();
+        return view('pages.auctions.create', compact('categories'));
     }
 
 
@@ -55,13 +55,12 @@ class AuctionController extends Controller
             'title' => 'required|string|max:255',
             'reserveprice' => 'required|numeric|min:0',
             'description_' => 'required|string',
-            'category_id' => 'required|exists:category,id', // Ensure category exists
+            'category_id' => 'required|exists:category,id',
             'startdate' => 'required|date',
             'enddate' => 'required|date|after:startdate',
             'auction_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Create the Auction
         $auction = new Auction();
         $auction->title = $request->title;
         $auction->reserveprice = $request->reserveprice;
@@ -79,12 +78,26 @@ class AuctionController extends Controller
 
         $auction->save();
 
-        // Create the Item associated with the Auction
         $item = new Item();
-        $item->id_category = $request->category_id; // Assign the category
-        $item->id_auction = $auction->id; // Link the item to the auction
+        $item->id_category = $request->category_id;
+        $item->id_auction = $auction->id;
         $item->save();
 
         return redirect()->route('auctions.index')->with('success', 'Auction created successfully.');
     }
+
+    public function destroy($id)
+{
+    $auction = Auction::findOrFail($id);
+
+    // Ensure only the owner can delete the auction
+    if ($auction->id_user !== auth()->id()) {
+        abort(403, 'Unauthorized action.');
+    }
+
+    // Delete the auction
+    $auction->delete();
+
+    return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
+}
 }
