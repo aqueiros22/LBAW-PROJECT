@@ -11,7 +11,9 @@ class ProfileController extends Controller
     public function show()
     {
         $user = Auth::user();
-        return view('pages.profile.show', compact('user'));
+        $auctions = $user->auctions;
+
+        return view('pages.profile.show', compact('user', 'auctions'));
     }
 
     public function edit()

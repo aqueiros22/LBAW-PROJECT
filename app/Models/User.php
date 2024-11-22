@@ -78,4 +78,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Report::class, 'id_user');
     }
+    public function auctions()
+    {
+        return $this->hasMany(Auction::class, 'id_user');
+    }
+
 }

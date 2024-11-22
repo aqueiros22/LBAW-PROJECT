@@ -52,10 +52,10 @@
                             @endif
                         </div>
                         <div class="auctions-content">
-                        <p class="title">
-                            <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
-                            </p>
-                            <p class="subtitle">{{ $auction->description_ }}</p>
+                            <div class="title-auctions">
+                                <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
+                            </div>
+                            <p>{{ $auction->description_ }}</p>
                             <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
                             <p>End Date: {{ $auction->enddate }}</p>
                             <p>Created By: {{ $auction->user->name }}</p>

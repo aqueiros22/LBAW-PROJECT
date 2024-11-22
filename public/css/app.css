@@ -1,3 +1,4 @@
+
 /* General Styles */
 body {
   background-color: #f8f9fa;
@@ -67,41 +68,48 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.5em;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .auction {
-  border: 2px solid #ddd;
-  border-radius: 8px;
   overflow: hidden;
-  background-color: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s, box-shadow 0.2s;
-  padding: 1em; 
+  transition: transform 0.3s, box-shadow 0.3s;
+  display: flex;
+  flex-direction: column;
+  padding: 1em;
 }
 
-.auction:hover {
-  transform: scale(1.02);
+
+.auctions-image img {
+  max-width: 100%;
+  height: auto;
 }
 
 .auctions-content {
   padding: 1em;
+  text-align: center;
 }
 
-.auction-content .title a {
+.title-auctions a {
   color: #6c63ff;
   font-weight: bold;
   text-decoration: none;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
 }
 
-.auction-content .title a:hover {
+.title-auctions a:hover {
   text-decoration: underline;
 }
 
-.auctions-content p.subtitle {
-  font-size: 1rem;
+.auctions-content p {
+  margin: 0.5em 0;
   color: #555;
-  margin: 0 0 1em;
+  font-size: 1.2rem;
+}
+
+.auctions-content p:last-child {
+  font-weight: bold;
+  color: #333;
 }
 
 .filter-container {
@@ -258,6 +266,13 @@ h1 {
   }
 }
 
-
-
+.section-header {
+  color: #6c63ff; 
+  font-size: 2.5rem;
+  font-weight: bold;
+  text-align: center;
+  padding-top: 5rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
 
