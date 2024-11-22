@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Auction;
 use App\Models\Category;
+use App\Models\Item;
+
 
 class AuctionController extends Controller
 {
@@ -42,8 +44,10 @@ class AuctionController extends Controller
 
     public function create()
     {
-        return view('pages.auctions.create');
+        $categories = Category::all(); // Fetch all categories
+        return view('pages.auctions.create', compact('categories')); // Pass categories to the view
     }
+
 
     public function store(Request $request)
     {
@@ -51,17 +55,19 @@ class AuctionController extends Controller
             'title' => 'required|string|max:255',
             'reserveprice' => 'required|numeric|min:0',
             'description_' => 'required|string',
+            'category_id' => 'required|exists:category,id', // Ensure category exists
             'startdate' => 'required|date',
             'enddate' => 'required|date|after:startdate',
             'auction_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
+        // Create the Auction
         $auction = new Auction();
         $auction->title = $request->title;
         $auction->reserveprice = $request->reserveprice;
         $auction->description_ = $request->description_;
-        $auction->status_ = 'active'; // Default status for a new auction
-        $auction->suspend_ = false;   // Default suspended status
+        $auction->status_ = 'active';
+        $auction->suspend_ = false;
         $auction->startdate = $request->startdate;
         $auction->enddate = $request->enddate;
         $auction->id_user = auth()->id();
@@ -72,6 +78,12 @@ class AuctionController extends Controller
         }
 
         $auction->save();
+
+        // Create the Item associated with the Auction
+        $item = new Item();
+        $item->id_category = $request->category_id; // Assign the category
+        $item->id_auction = $auction->id; // Link the item to the auction
+        $item->save();
 
         return redirect()->route('auctions.index')->with('success', 'Auction created successfully.');
     }

@@ -24,6 +24,16 @@
             </div>
 
             <div class="form-group">
+                <label for="category_id">Category</label>
+                <select name="category_id" id="category_id" class="form-control" required>
+                    <option value="">Select a Category</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->category }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-group">
                 <label for="startdate">Start Date</label>
                 <input type="datetime-local" name="startdate" id="startdate" class="form-control" required>
             </div>

@@ -12,6 +12,8 @@ class Item extends Model
 
     protected $table = 'item';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'id_category',
     ];
@@ -19,5 +21,9 @@ class Item extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'id_category');
+    }
+    public function auction()
+    {
+        return $this->belongsTo(Auction::class, 'id_auction'); // Ensure the foreign key matches your database schema
     }
 }
