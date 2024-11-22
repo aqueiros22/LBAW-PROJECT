@@ -6,6 +6,11 @@
     <div class="container">
         <h1 class="my-4">Auctions</h1>
 
+        <div class="mb-4 text-right">
+            <a href="{{ route('auction.create') }}" class="btn btn-create-auction">Create Auction</a>
+        </div>
+
+
         <form method="GET" action="{{ route('auctions.index') }}" class="filter-form">
             <div class="field is-flex filter-container">
                 <div class="control is-expanded">

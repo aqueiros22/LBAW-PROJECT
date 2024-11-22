@@ -12,6 +12,8 @@ class Auction extends Model
 
     protected $table = 'auction';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'title',
         'reserveprice',
@@ -21,7 +23,6 @@ class Auction extends Model
         'startdate',
         'enddate',
         'auction_image',
-
     ];
 
     public function bids(): HasMany

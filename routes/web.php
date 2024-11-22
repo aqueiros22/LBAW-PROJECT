@@ -32,7 +32,11 @@ Route::redirect('/', '/login');
 
 // Auctions
 Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
+Route::get('/auction/create', [AuctionController::class, 'create'])->name('auction.create');
+Route::post('/auction', [AuctionController::class, 'store'])->name('auction.store');
 Route::get('/auction/{id}', [AuctionController::class, 'show'])->name('auction.show');
+
+
 
 // Profile
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');

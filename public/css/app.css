@@ -57,6 +57,35 @@ main > header a.button {
   height: 2.5rem;
 }
 
+.text-right {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.btn-create-auction {
+  background-color: #6c63ff;
+  color: white;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 30px;
+  border: none;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.btn-create-auction:hover {
+  color: #ffffff;
+  background-color: #838383;
+  transform: translateY(-3px);
+}
+
+.btn-create-auction {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
 
 /* Auctions Page */
 h1 {
