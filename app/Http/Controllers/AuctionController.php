@@ -90,12 +90,10 @@ class AuctionController extends Controller
 {
     $auction = Auction::findOrFail($id);
 
-    // Ensure only the owner can delete the auction
     if ($auction->id_user !== auth()->id()) {
         abort(403, 'Unauthorized action.');
     }
 
-    // Delete the auction
     $auction->delete();
 
     return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');

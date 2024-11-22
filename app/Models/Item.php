@@ -24,6 +24,6 @@ class Item extends Model
     }
     public function auction()
     {
-        return $this->belongsTo(Auction::class, 'id_auction'); // Ensure the foreign key matches your database schema
+        return $this->belongsTo(Auction::class, 'id_auction');
     }
 }
