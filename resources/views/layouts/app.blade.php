@@ -26,7 +26,7 @@
         @if (Auth::check())
             <div class="user-info">
                 <a class="button logout-button" href="{{ url('/logout') }}">Logout</a>
-                <span>{{ Auth::user()->name }}</span>
+                <a class="button" href="{{ route('profile.show') }}">{{ Auth::user()->name }}</a>
             </div>
         @endif
     </header>

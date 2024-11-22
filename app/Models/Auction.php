@@ -20,6 +20,8 @@ class Auction extends Model
         'suspend_',
         'startdate',
         'enddate',
+        'auction_image',
+
     ];
 
     public function bids(): HasMany

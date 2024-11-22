@@ -13,7 +13,6 @@ DROP TABLE IF EXISTS review CASCADE;
 DROP TABLE IF EXISTS transaction_ CASCADE;
 DROP TABLE IF EXISTS bid CASCADE;
 DROP TABLE IF EXISTS notification_ CASCADE;
-DROP TABLE IF EXISTS image_ CASCADE;
 DROP TABLE IF EXISTS auction CASCADE;
 DROP TABLE IF EXISTS admin_ CASCADE;
 DROP TABLE IF EXISTS registered_user CASCADE;
@@ -43,7 +42,8 @@ CREATE TABLE users (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
-    remember_token VARCHAR
+    remember_token VARCHAR,
+    profile_image VARCHAR(255)
 );
 
 CREATE TABLE registered_user (
@@ -66,14 +66,10 @@ CREATE TABLE auction (
     suspend_ BOOLEAN DEFAULT FALSE,
     startdate DATE NOT NULL,
     enddate DATE NOT NULL CHECK (enddate > startdate),
-    id_user INT NOT NULL REFERENCES users(id)
+    id_user INT NOT NULL REFERENCES users(id),
+    auction_image VARCHAR(255)
 );
 
-CREATE TABLE image_ (
-    id SERIAL PRIMARY KEY,
-    id_auction INT NOT NULL REFERENCES auction(id),
-    image_ BYTEA NOT NULL
-);
 
 CREATE TABLE bid (
     id SERIAL PRIMARY KEY,
@@ -337,18 +333,6 @@ INSERT INTO auction (title, reserveprice, description_, status_, startdate, endd
 ('Camera', 500.00, 'A DSLR camera.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
 ('Book', 20.00, 'A rare book.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10);
 
--- Populate image_ table
-INSERT INTO image_ (id_auction, image_) VALUES
-(1, 'image1'),
-(2, 'image2'),
-(3, 'image3'),
-(4, 'image4'),
-(5, 'image5'),
-(6, 'image6'),
-(7, 'image7'),
-(8, 'image8'),
-(9, 'image9'),
-(10, 'image10');
 
 -- Populate bid table
 INSERT INTO bid (amount, id_user, id_auction, date_) VALUES

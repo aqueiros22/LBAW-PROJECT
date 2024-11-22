@@ -11,6 +11,7 @@ use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ProfileController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -33,6 +34,10 @@ Route::redirect('/', '/login');
 Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
 Route::get('/auction/{id}', [AuctionController::class, 'show'])->name('auction.show');
 
+// Profile
+Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
 
 
 // Bids
