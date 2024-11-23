@@ -206,25 +206,8 @@ h1 {
 .card-content {
   text-align: left;
 }
-.btn-place-bid {
-  background-color: #007bff;
-  color: white;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: bold;
-  border-radius: 30px;
-  border: none;
-  text-decoration: none;
-  text-align: center;
-  display: inline-block;
-  transition: background-color 0.3s ease, transform 0.3s ease;
-  transition: background-color 0.3s ease, transform 0.3s ease;
-  line-height: normal; 
-  align-items: center; /* Centraliza verticalmente */
-  justify-content: center; /* Centraliza horizontalmente */
-}
 
-  .card-content p {
+.card-content p {
   font-size: 1.5rem;
   line-height: 1.7;
   margin: 0.75em 0;
@@ -271,57 +254,6 @@ h1 {
   margin-top: 1.5em;
   border: none;
   cursor: pointer;
-}
-/* File: public/css/app.css */
-
-/* Estilo para o parágrafo */
-.mt-4 {
-  margin-top: 1.5rem;
-}
-
-.highest-bid-message {
-  font-size: 1.2rem;
-  color: #d9534f; /* Cor vermelha para destacar a mensagem */
-  font-weight: bold;
-  text-align: center;
-}
-
-/* Estilo para os botões */
-.btn-secondary {
-  background-color: #6c757d;
-  color: white;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: bold;
-  border-radius: 30px;
-  border: none;
-  text-decoration: none;
-  display: inline-block;
-  transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.btn-secondary:hover {
-  background-color: #5a6268;
-  transform: translateY(-3px);
-}
-
-.btn-primary {
-  background-color: #007bff;
-  color: white;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: bold;
-  border-radius: 30px;
-  border: none;
-  text-decoration: none;
-  text-align: center;
-  display: inline-block;
-  transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.btn-primary:hover {
-  background-color: #0056b3;
-  transform: translateY(-3px);
 }
 
 .button:hover {
@@ -419,5 +351,3 @@ h1 {
 .btn-danger {
   margin-top: 20px;
 }
-
-

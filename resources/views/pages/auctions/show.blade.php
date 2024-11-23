@@ -51,7 +51,7 @@
                 </form>
             @endif
 
-        <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-secondary mt-4">View Bid History</a>
-        <a href="{{ route('auctions.index')}}" class="btn btn-primary mt-4">Back to Auctions</a>
+        <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4"">View Bid History</a>
+        <a href="{{ route('auctions.index')}}" class="btn btn-edit mt-4"">Back to Auctions</a>
     </div>
 @endsection
