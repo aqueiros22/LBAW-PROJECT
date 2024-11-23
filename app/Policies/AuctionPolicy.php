@@ -33,4 +33,5 @@ class AuctionPolicy
     {
         return $user->id === $auction->user_id || $user->is_admin;
     }
+
 }

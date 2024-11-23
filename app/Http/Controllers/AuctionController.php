@@ -90,7 +90,8 @@ class AuctionController extends Controller
 {
     $auction = Auction::findOrFail($id);
 
-    if ($auction->id_user !== auth()->id()) {
+    // Allow only the creator or an admin to delete the auction
+    if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
         abort(403, 'Unauthorized action.');
     }
 
@@ -98,4 +99,5 @@ class AuctionController extends Controller
 
     return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
 }
+
 }

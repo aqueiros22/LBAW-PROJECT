@@ -307,6 +307,8 @@ INSERT INTO users (name, email, password) VALUES
 ('Grace Harris', 'grace.harris@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
 ('Hank Irving', 'hank.irving@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K');
 
+INSERT INTO admin_ (id_user) VALUES (1);
+
 -- Populate registered_user table
 INSERT INTO registered_user (id_user, user_reviewed) VALUES
 (1, TRUE),

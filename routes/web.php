@@ -122,3 +122,13 @@ Route::get('/test-db', function () {
     $auctions = Auction::all();
     return $auctions;
 });
+
+// ADMIN 
+use App\Http\Controllers\AdminAuctionController;
+
+Route::middleware(['auth', 'is_admin'])->group(function () {
+    Route::delete('/admin/auctions/{id}', [AdminAuctionController::class, 'destroy'])->name('admin.auctions.destroy');
+});
+
+Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
+
