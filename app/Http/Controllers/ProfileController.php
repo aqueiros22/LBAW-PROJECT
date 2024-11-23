@@ -11,10 +11,10 @@ class ProfileController extends Controller
 {
     public function show($id)
     {
-        $user = User::findOrFail($id);
+        $user = User::with('auctions')->findOrFail($id);
         return view('pages.profile.show', compact('user'));
     }
-
+    
     public function edit($id)
     {
         $user = User::findOrFail($id);

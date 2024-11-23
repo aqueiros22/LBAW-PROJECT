@@ -1,3 +1,4 @@
+<!-- File: resources/views/pages/profile/show.blade.php -->
 @extends('layouts.app')
 
 @section('title', 'Profile')
@@ -21,5 +22,36 @@
                 @endif
             </div>
         </div>
+
+        <h2 class="my-4 section-header">Auctions</h2>   
+
+        @if ($user->auctions->isEmpty())
+            <p>You have not created any auctions yet.</p>
+        @else
+            <div class="columns is-multiline">
+                @foreach ($user->auctions as $auction)
+                    <div class="column is-one-third">
+                        <div class="auction">
+                            <div class="auctions-image">
+                                @if ($auction->auction_image)
+                                    <img src="{{ asset($auction->auction_image) }}" alt="Auction Image" class="img-fluid">
+                                @else
+                                    <img src="https://diario.e-leiloes.com.br/wp-content/uploads/2024/08/diferencas-entre-leilao-judicial-leilao-extrajudicial.jpg" alt="Placeholder Image" class="img-fluid">
+                                @endif
+                            </div>
+                            <div class="auctions-content">
+                            <div class="title-auctions">
+                                <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
+                            </div>
+                                <p class="subtitle">{{ $auction->description_ }}</p>
+                                <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
+                                <p>End Date: {{ $auction->enddate }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 @endsection
+
