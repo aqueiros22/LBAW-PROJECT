@@ -36,6 +36,9 @@ Route::get('/auction/create', [AuctionController::class, 'create'])->name('aucti
 Route::post('/auction', [AuctionController::class, 'store'])->name('auction.store');
 Route::get('/auction/{id}', [AuctionController::class, 'show'])->name('auction.show');
 Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
+Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auction.edit');
+Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
+
 
 
 

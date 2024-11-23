@@ -18,6 +18,7 @@
                 </div>
             </div>
             @if (auth()->id() === $auction->id_user)
+                <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>
                 <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
                     @csrf
                     @method('DELETE')

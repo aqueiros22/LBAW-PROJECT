@@ -25,6 +25,12 @@ class Auction extends Model
         'auction_image',
     ];
 
+    protected $casts = [
+        'startdate' => 'datetime',
+        'enddate' => 'datetime',
+    ];
+    
+
     public function bids(): HasMany
     {
         return $this->hasMany(Bid::class, 'id_auction');
