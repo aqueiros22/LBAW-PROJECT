@@ -36,18 +36,17 @@ Route::get('/auction/create', [AuctionController::class, 'create'])->name('aucti
 Route::post('/auction', [AuctionController::class, 'store'])->name('auction.store');
 Route::get('/auction/{id}', [AuctionController::class, 'show'])->name('auction.show');
 Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
-
+Route::get('/auction/{id}/bids', [AuctionController::class, 'bidHistory'])->name('auction.bidHistory');
 
 
 // Profile
-Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
-Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
-
+Route::get('/profile/{id}', [ProfileController::class, 'show'])->name('profile.show');
+Route::get('/profile/{id}/edit', [ProfileController::class, 'edit'])->name('profile.edit')->middleware('auth');
+Route::post('/profile/{id}', [ProfileController::class, 'update'])->name('profile.update')->middleware('auth');
 
 // Bids
 Route::controller(BidController::class)->group(function () {
-    Route::post('/bids', 'store');
+    Route::post('/bids', 'store')->name('bids.store');
     Route::delete('/bids/{id}', 'destroy');
 });
 

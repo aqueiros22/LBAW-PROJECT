@@ -5,26 +5,34 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class ProfileController extends Controller
 {
-    public function show()
+    public function show($id)
     {
-        $user = Auth::user();
-        $auctions = $user->auctions;
-
-        return view('pages.profile.show', compact('user', 'auctions'));
+        $user = User::findOrFail($id);
+        return view('pages.profile.show', compact('user'));
     }
 
-    public function edit()
+    public function edit($id)
     {
-        $user = Auth::user();
+        $user = User::findOrFail($id);
+
+        if (Auth::id() !== $user->id) {
+            return redirect()->route('pages.profile.show', $user->id)->withErrors('You can only edit your own profile.');
+        }
+
         return view('pages.profile.edit', compact('user'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request, $id)
     {
-        $user = Auth::user();
+        $user = User::findOrFail($id);
+
+        if (Auth::id() !== $user->id) {
+            return redirect()->route('profile.show', $user->id)->withErrors('You can only edit your own profile.');
+        }
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -44,11 +52,8 @@ class ProfileController extends Controller
             $user->password = Hash::make($request->password);
         }
 
-        try {
-            $user->save();
-            return redirect()->route('profile.show')->with('success', 'Profile updated successfully.');
-        } catch (\Exception $e) {
-            return redirect()->route('profile.show')->withErrors(['update_error' => 'Failed to update profile: ' . $e->getMessage()]);
-        }
+        $user->save();
+
+        return redirect()->route('profile.show', $user->id)->with('success', 'Profile updated successfully.');
     }
 }

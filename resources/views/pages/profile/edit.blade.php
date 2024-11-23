@@ -23,7 +23,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('profile.update') }}">
+                <form method="POST" action="{{ route('profile.update', $user->id) }}">
                     @csrf
                     <div class="form-group">
                         <label for="name">Name</label>

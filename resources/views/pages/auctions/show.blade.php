@@ -1,32 +1,55 @@
-    @extends('layouts.app')
+@extends('layouts.app')
 
-    @section('title', $auction->title)
+@section('title', $auction->title)
 
-    @section('content')
-        <div class="container">
-            <h1 class="my-4">{{ $auction->title }}</h1>
-            <div class="auction">
-                <div class="auction-content">
-                    <p class="subtitle">{{ $auction->description_ }}</p>
-                    <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
-                    <p>End Date: {{ $auction->enddate }}</p>
-                    <p>Created By: {{ $auction->user->name }}</p>
-                    
-                    <p id="auction-timer" class="timer"></p>
+@section('content')
+    <div class="container">
+        <h1 class="my-4">{{ $auction->title }}</h1>
+        <div class="auction">
+            <div class="auction-content">
+                <p class="subtitle">{{ $auction->description_ }}</p>
+                <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
+                <p>End Date: {{ $auction->enddate }}</p>
+                <p>Created By: <a href="{{ route('profile.show', ['id' => $auction->user->id]) }}">{{ $auction->user->name }}</a></p>
+                
+                <p id="auction-timer" class="timer"></p>
 
-                    <div id="auction-data" data-enddate="{{ $auction->enddate }}"></div>
-                </div>
+                <div id="auction-data" data-enddate="{{ $auction->enddate }}"></div>
+
+                @if ($highestBid)
+                    <p>Highest Bid: ${{ number_format($highestBid->amount, 2) }} by <a href="{{ route('profile.show', ['id' => $highestBid->user->id]) }}">{{ $highestBid->user->name }}</a></p>
+                @else
+                    <p>No bids yet.</p>
+                @endif
             </div>
-            @if (auth()->id() === $auction->id_user)
-                <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger"
-                            onclick="return confirm('Are you sure you want to delete this auction?')">
-                        Delete Auction
-                    </button>
-                </form>
-            @endif
-            <a href="{{ url()->previous() }}" class="button is-primary mt-4">Back to Auctions</a>
         </div>
-    @endsection
+
+        @if (auth()->id() !== $auction->user->id)
+            @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
+                <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
+                    @csrf
+                    <div class="form-group">
+                        <label for="amount">Bid Amount</label>
+                        <input type="number" name="amount" id="amount" class="form-control" required>
+                    </div>
+                    <input type="hidden" name="id_auction" value="{{ $auction->id }}">
+                    <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
+                </form>
+            @else
+                <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
+            @endif
+        @else
+            <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Are you sure you want to delete this auction?')">
+                    Delete Auction
+                </button>
+            </form>
+        @endif
+
+        <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-secondary mt-4">View Bid History</a>
+        <a href="{{ route('auctions.index')}}" class="btn btn-primary mt-4">Back to Auctions</a>
+    </div>
+@endsection

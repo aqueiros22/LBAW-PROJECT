@@ -37,11 +37,17 @@ class AuctionController extends Controller
 
     public function show($id)
     {
-        $auction = Auction::with('user')->findOrFail($id);
-        return view('pages.auctions.show', compact('auction'));
+        $auction = Auction::with('bids.user')->findOrFail($id);
+        $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
+        $userHighestBid = $auction->bids()->where('id_user', auth()->id())->orderBy('amount', 'desc')->first();
+        return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid'));
     }
 
-
+    public function bidHistory($id)
+    {
+        $auction = Auction::with('bids.user')->findOrFail($id);
+        return view('pages.auctions.bid_history', compact('auction'));
+    }
     public function create()
     {
         $categories = Category::all();
