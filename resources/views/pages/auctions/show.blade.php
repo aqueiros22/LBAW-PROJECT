@@ -22,6 +22,7 @@
                     <p>No bids yet.</p>
                 @endif
             </div>
+            <a href="{{ url()->previous() }}" class="button is-primary mt-4">Back to Auctions</a>
         </div>
 
         @if (auth()->id() !== $auction->user->id)
@@ -39,15 +40,16 @@
                 <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
             @endif
         @else
-            <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-danger"
-                        onclick="return confirm('Are you sure you want to delete this auction?')">
-                    Delete Auction
-                </button>
-            </form>
-        @endif
+                <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>
+                <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('Are you sure you want to delete this auction?')">
+                        Delete Auction
+                    </button>
+                </form>
+            @endif
 
         <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-secondary mt-4">View Bid History</a>
         <a href="{{ route('auctions.index')}}" class="btn btn-primary mt-4">Back to Auctions</a>

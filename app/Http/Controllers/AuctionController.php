@@ -93,15 +93,71 @@ class AuctionController extends Controller
     }
 
     public function destroy($id)
-{
-    $auction = Auction::findOrFail($id);
+    {
+        $auction = Auction::findOrFail($id);
 
-    if ($auction->id_user !== auth()->id()) {
-        abort(403, 'Unauthorized action.');
+        if ($auction->id_user !== auth()->id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $auction->delete();
+
+        return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
+    }
+    public function edit($id)
+    {
+        $auction = Auction::with('item')->findOrFail($id);
+
+        if ($auction->id_user !== auth()->id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Ensure dates are DateTime objects
+        $auction->startdate = new \DateTime($auction->startdate);
+        $auction->enddate = new \DateTime($auction->enddate);
+
+        $categories = Category::all();
+        
+        return view('pages.auctions.edit', compact('auction', 'categories'));
     }
 
-    $auction->delete();
+    public function update(Request $request, $id)
+    {
+        $auction = Auction::findOrFail($id);
+    
+        if ($auction->id_user !== auth()->id()) {
+            abort(403, 'Unauthorized action.');
+        }
+    
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'reserveprice' => 'required|numeric|min:0',
+            'description_' => 'required|string',
+            'category_id' => 'required|exists:category,id',
+            'startdate' => 'required|date',
+            'enddate' => 'required|date|after:startdate',
+            'auction_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+    
+        $auction->title = $request->title;
+        $auction->reserveprice = $request->reserveprice;
+        $auction->description_ = $request->description_;
+        $auction->startdate = $request->startdate;
+        $auction->enddate = $request->enddate;
+    
+        if ($request->hasFile('auction_image')) {
+            $path = $request->file('auction_image')->store('auction_images', 'public');
+            $auction->auction_image = $path;
+        }
+    
+        $auction->save();
+    
+        $item = $auction->item;
+        $item->id_category = $request->category_id;
+        $item->save();
+    
+        return redirect()->route('auctions.index')->with('success', 'Auction updated successfully.');
+    }
+    
 
-    return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
-}
 }
