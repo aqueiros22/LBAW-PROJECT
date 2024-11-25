@@ -24,7 +24,7 @@
                         name="search" 
                         id="search" 
                         value="{{ request('search') }}" 
-                        placeholder="Enter auction name..." 
+                        placeholder="Enter auction name..."
                     >
                 </div>
 
@@ -45,10 +45,6 @@
         <div id="auction-results">
 
         </div>
-        @if ($auctions->isEmpty())
-            <p>No auctions available.</p>
-        @else
-            @include('partials.auction_list', ['auctions' => $auctions])
-        @endif
+      
     </div>
 @endsection

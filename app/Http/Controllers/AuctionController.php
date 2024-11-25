@@ -13,7 +13,7 @@ class AuctionController extends Controller
     public function index(Request $request)
     {
         $categoryId = $request->get('category_id');
-        $search = $request->get('search');
+        $search = $request->input('search');
 
         $query = Auction::query();
 
@@ -37,7 +37,7 @@ class AuctionController extends Controller
             return view('partials.auction_list', compact('auctions'))->render();
         }
         
-        return view('pages.auctions.index', compact('auctions', 'categories', 'categoryId'));
+        return view('pages.auctions.index', compact('auctions', 'categories', 'search', 'categoryId'));
     }
 
 

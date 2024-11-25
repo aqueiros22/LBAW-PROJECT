@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', function() {
       })
       .catch(error => console.error('Error fetching auctions:', error));
   }
+  fetchAuctions();
 });
 document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('auction_image');
