@@ -10,14 +10,25 @@
                 <p class="subtitle">{{ $auction->description_ }}</p>
                 <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
                 <p>End Date: {{ $auction->enddate }}</p>
-                <p>Created By: <a href="{{ route('profile.show', ['id' => $auction->user->id]) }}">{{ $auction->user->name }}</a></p>
-                
+                <div class="user-info-container">
+                    <p>Created By: 
+                        <a href="{{ route('profile.show', ['id' => $auction->user->id]) }}" class="profile-link">
+                            {{ $auction->user->name }}
+                        </a>
+                    </p>
+                </div>
                 <p id="auction-timer" class="timer"></p>
 
                 <div id="auction-data" data-enddate="{{ $auction->enddate }}"></div>
 
                 @if ($highestBid)
-                    <p>Highest Bid: ${{ number_format($highestBid->amount, 2) }} by <a href="{{ route('profile.show', ['id' => $highestBid->user->id]) }}">{{ $highestBid->user->name }}</a></p>
+                <div class="user-info-container">
+                        <p>Highest Bid: ${{ number_format($highestBid->amount, 2) }} by 
+                            <a href="{{ route('profile.show', ['id' => $highestBid->user->id]) }}" class="profile-link">
+                                {{ $highestBid->user->name }}
+                            </a>
+                        </p>
+                    </div>
                 @else
                     <p>No bids yet.</p>
                 @endif

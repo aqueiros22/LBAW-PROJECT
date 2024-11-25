@@ -18,7 +18,7 @@
                 <h5 class="card-title">{{ $user->name }}</h5>
                 <p class="card-text">Email: {{ $user->email }}</p>
                 @if (Auth::id() === $user->id)
-                    <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-primary">Edit Profile</a>
+                    <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                 @endif
             </div>
         </div>

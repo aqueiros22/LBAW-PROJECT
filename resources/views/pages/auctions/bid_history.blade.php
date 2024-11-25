@@ -29,7 +29,7 @@
                         </tbody>
                     </table>
                 @endif
-                <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-primary mt-4">Back to Auction</a>
+                <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-edit mt-4">Back to Auction</a>
             </div>
         </div>
     </div>

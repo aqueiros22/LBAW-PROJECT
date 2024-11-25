@@ -42,6 +42,10 @@ document.addEventListener('DOMContentLoaded', function() {
       console.error('Form element not found');
       return;
   }
+  
+  searchForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+  });
 
   searchInput.addEventListener('input', function() {
       fetchAuctions();
@@ -67,4 +71,15 @@ document.addEventListener('DOMContentLoaded', function() {
       .catch(error => console.error('Error fetching auctions:', error));
   }
 });
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('auction_image');
+    const fileNameDisplay = document.querySelector('.file-name');
 
+    fileInput.addEventListener('change', function() {
+        if (fileInput.files.length > 0) {
+            fileNameDisplay.textContent = fileInput.files[0].name;
+        } else {
+            fileNameDisplay.textContent = 'No file selected';
+        }
+    });
+});

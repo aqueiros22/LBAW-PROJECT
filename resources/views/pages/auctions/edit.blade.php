@@ -50,16 +50,33 @@
                        value="{{ old('enddate', $auction->enddate->format('Y-m-d\TH:i')) }}" required>
             </div>
 
-            <div class="form-group">
+            <div class="form-group-img">
                 <label for="auction_image">Auction Image</label>
-                <input type="file" name="auction_image" id="auction_image" class="form-control">
+                <label for="auction_image" class="custom-file-upload">
+                    Choose File
+                </label>
+                <input type="file" name="auction_image" id="auction_image" class="form-control-file">
+                <span class="file-name">No file selected</span>
                 @if($auction->auction_image)
                     <img src="{{ asset('storage/' . $auction->auction_image) }}" alt="Auction Image" class="img-thumbnail mt-2" width="200">
                 @endif
             </div>
-
             <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
         </form>
-        <a href="{{ route('auctions.index') }}" class="btn btn-secondary mt-3">Cancel</a>
+        <a href="{{ route('auctions.index') }}" class="btn btn-edit mt-4">Cancel</a>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('auction_image');
+            const fileNameDisplay = document.querySelector('.file-name');
+
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files.length > 0) {
+                    fileNameDisplay.textContent = fileInput.files[0].name;
+                } else {
+                    fileNameDisplay.textContent = 'No file selected';
+                }
+            });
+        });
+    </script>
 @endsection

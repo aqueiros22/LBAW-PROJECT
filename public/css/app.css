@@ -351,3 +351,80 @@ h1 {
 .btn-danger {
   margin-top: 20px;
 }
+.profile-link {
+  color:  #6c63ff;
+  text-decoration: none;
+  font-weight: bold;
+  transition: color 0.3s ease, text-decoration 0.3s ease;
+}
+
+.profile-link:hover {
+  color:  #6c63ff;
+  text-decoration: underline;
+}
+
+.profile-link:focus {
+  outline: none;
+  text-decoration: underline;
+}
+
+
+.user-info-container {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.user-info-container img {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+
+.form-group-img {
+  margin-bottom: 1.5rem;
+}
+
+.form-group-img label {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.form-group-img input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+/* Hide the default file input */
+.form-group-img input[type="file"] {
+  display: none;
+}
+
+/* Style for the custom file upload button */
+.custom-file-upload {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #fff;
+  background-color: #6c63ff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.custom-file-upload:hover {
+  background-color: #5b53ff;
+}
+
+/* Style for the file name display */
+.file-name {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: #555;
+}

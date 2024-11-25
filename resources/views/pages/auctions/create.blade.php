@@ -43,12 +43,29 @@
                 <input type="datetime-local" name="enddate" id="enddate" class="form-control" required>
             </div>
 
-            <div class="form-group">
+            <div class="form-group-img">
                 <label for="auction_image">Auction Image</label>
-                <input type="file" name="auction_image" id="auction_image" class="form-control">
+                <label for="auction_image" class="custom-file-upload">
+                    Choose File
+                </label>
+                <input type="file" name="auction_image" id="auction_image" class="form-control-file">
+                <span class="file-name">No file selected</span>
             </div>
-
             <button type="submit" class="btn btn-primary mt-3">Create Auction</button>
         </form>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('auction_image');
+            const fileNameDisplay = document.querySelector('.file-name');
+
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files.length > 0) {
+                    fileNameDisplay.textContent = fileInput.files[0].name;
+                } else {
+                    fileNameDisplay.textContent = 'No file selected';
+                }
+            });
+        });
+    </script>
 @endsection
