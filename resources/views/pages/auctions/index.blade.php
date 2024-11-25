@@ -7,11 +7,14 @@
         <h1 class="my-4">Auctions</h1>
 
         <div class="mb-4 text-right">
-        @if(Auth::user()->isAdmin())
-
-        @else
-            <a href="{{ route('auction.create') }}" class="btn btn-create-auction">Create Auction</a>
-        @endif
+        @if(Auth::guest())
+                <p>Welcome, guest! Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
+            @else
+                @if(Auth::user() && Auth::user()->isAdmin())
+                @else
+                    <a href="{{ route('auction.create') }}" class="btn btn-create-auction">Create Auction</a>
+                @endif
+            @endif
         </div>
 
 
@@ -30,15 +33,15 @@
 
                 <div class="control">
                     <div class="select category-select">
-                        <select name="category_id" id="category" onchange="this.form.submit()">
+                        <select name="category_id" id="category">
                             <option value="">All Categories</option>
                             @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" {{ $categoryId == $category->id ? 'selected' : '' }}>
+                                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
                                     {{ $category->category }}
                                 </option>
                             @endforeach
                         </select>
-                    </div>
+                </div>
                 </div>
             </div>
         </form>

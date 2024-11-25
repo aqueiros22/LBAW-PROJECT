@@ -422,9 +422,30 @@ h1 {
   background-color: #5b53ff;
 }
 
-/* Style for the file name display */
+
 .file-name {
   margin-top: 0.5rem;
   font-size: 0.9rem;
   color: #555;
+}
+
+
+/* Style for the guest login section */
+.guest-login {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+/* Style for the guest login link */
+.guest {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #6c63ff;
+  text-decoration: none;
+  transition: color 0.3s ease, text-decoration 0.3s ease;
+}
+
+.guest:hover {
+  color: #554cfa;
+
 }

@@ -51,6 +51,9 @@
                     <button type="submit" class="btn btn-primary">Login</button>
                     <a class="btn btn-outline-secondary" href="{{ route('register') }}">Register</a>
                 </form>
+                <div class="guest-login">
+                    <a class="guest" href="{{ route('auctions.index') }}">Continue as Guest</a>
+                </div>
             </div>
         </div>
     </div>

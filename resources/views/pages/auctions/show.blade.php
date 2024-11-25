@@ -34,22 +34,22 @@
                 @endif
             </div>
         </div>
-        @if(Auth::user()->isAdmin())
-            <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction (Admin)</a>
-            <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-danger"
-                        onclick="return confirm('As an admin, are you sure you want to delete this auction?')">
-                    Delete Auction (Admin)
-                </button>
-            </form>
-
-        @endif
-        @if(Auth::user()->isAdmin())    
-
-        @else
-            @if (auth()->id() !== $auction->user->id)
+        @if(Auth::guest())
+                <p>Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
+            @else
+                @if(Auth::user() && Auth::user()->isAdmin())
+                
+                        <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction (Admin)</a>
+                    <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('As an admin, are you sure you want to delete this auction?')">
+                            Delete Auction (Admin)
+                        </button>
+                    </form>
+                @else
+                @if (auth()->id() !== $auction->user->id)
                 @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
                     <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
                         @csrf
@@ -75,6 +75,10 @@
                     </form>
                 @endif
         @endif
+            @endif
+        
+
+           
         <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4"">View Bid History</a>
         <a href="{{ route('auctions.index')}}" class="btn btn-edit mt-4"">Back to Auctions</a>
     </div>
