@@ -1,0 +1,574 @@
+openapi: 3.0.0
+info:
+  title: Online Auction API
+  description: API for managing online auctions, items, bids, and user profiles.
+  version: 1.0.0
+servers:
+  - url: https://api.onlineauction.com
+    description: Production Server
+tags:
+  - name: "M01: Authentication and Profiles"
+  - name: "M02: Auction Items"
+  - name: "M03: Bidding and Watchlist"
+  - name: "M04: Auction Management and Transactions"
+  - name: "M05: Admin & Static Pages"
+paths:
+  /login:
+    post:
+      summary: Login a user
+      description: Authenticate a user and return a token.
+      tags:
+        - "M01: Authentication and Profiles"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+              required:
+                - email
+                - password
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        '401':
+          description: Invalid credentials
+  /register:
+    post:
+      summary: Register a new user
+      description: Create a new user account.
+      tags:
+        - "M01: Authentication and Profiles"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+              required:
+                - name
+                - email
+                - password
+      responses:
+        '201':
+          description: User created
+        '400':
+          description: Validation error
+  /profile:
+    get:
+      summary: Get user profile
+      description: Retrieve the details of the logged-in user's profile.
+      tags:
+        - "M01: Authentication and Profiles"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  role:
+                    type: string
+        '401':
+          description: Unauthorized - Invalid or missing token
+    put:
+      summary: Update user profile
+      description: Update the details of the logged-in user's profile.
+      tags:
+        - "M01: Authentication and Profiles"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+              required:
+                - name
+                - email
+      responses:
+        '200':
+          description: Profile updated successfully
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized - Invalid or missing token
+  /logout:
+    post:
+      summary: Logout a user
+      description: Revoke the user's session or token to log them out.
+      tags:
+        - "M01: Authentication and Profiles"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successfully logged out
+        '401':
+          description: Unauthorized - Invalid or missing token
+  /items:
+    get:
+      summary: List all auction items
+      description: Retrieve all items available for auction.
+      tags:
+        - "M02: Auction Items"
+      parameters:
+        - in: query
+          name: search
+          description: Search keyword for items.
+          schema:
+            type: string
+        - in: query
+          name: category
+          description: Category of items.
+          schema:
+            type: string
+        - in: query
+          name: active
+          description: Filter by active items.
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: List of items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuctionItem'
+    post:
+      summary: Create a new auction item
+      description: Add a new item for auction (only for authenticated users who own the item).
+      tags:
+        - "M02: Auction Items"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                starting_bid:
+                  type: number
+                category:
+                  type: string
+              required:
+                - name
+                - description
+                - starting_bid
+                - category
+      responses:
+        '201':
+          description: Item created successfully
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized - Must be logged in to create item
+  /items/{itemId}/details:
+    get:
+      summary: Get auction item details
+      description: Retrieve details of a specific auction item.
+      tags:
+        - "M02: Auction Items"
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Item details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuctionItem'
+        '404':
+          description: Item not found
+  /items/{itemId}/bids:
+    post:
+      summary: Place a bid
+      description: Submit a bid for an auction item. The bid value must be higher than the current bid.
+      tags:
+        - "M03: Bidding and Watchlist"
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+          description: The ID of the auction item for which the bid is placed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  format: float
+                  description: The bid value. Must be greater than the current bid.
+              required:
+                - amount
+      responses:
+        '201':
+          description: Bid placed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  itemId:
+                    type: integer
+                  bidId:
+                    type: integer
+                  bidValue:
+                    type: number
+        '400':
+          description: Invalid bid amount or lower than the current bid
+        '404':
+          description: Auction item not found
+    get:
+      summary: List all bids for an auction item
+      description: Retrieve all bids placed on a specific auction item.
+      tags:
+        - "M03: Bidding and Watchlist"
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+          description: The ID of the auction item.
+      responses:
+        '200':
+          description: List of bids
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    bidId:
+                      type: integer
+                    amount:
+                      type: number
+                    bidder:
+                      type: string
+        '404':
+          description: Auction item not found
+  /watchlist:
+    post:
+      summary: Add item to watchlist
+      description: Add an auction item to the user's watchlist.
+      tags:
+        - "M03: Bidding and Watchlist"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                itemId:
+                  type: integer
+                  description: The ID of the auction item to be added to the watchlist.
+              required:
+                - itemId
+      responses:
+        '201':
+          description: Item added to watchlist
+        '404':
+          description: Auction item not found
+  /watchlist/{itemId}:
+    delete:
+      summary: Remove item from watchlist
+      description: Remove an auction item from the user's watchlist.
+      tags:
+        - "M03: Bidding and Watchlist"
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+          description: The ID of the auction item to remove from the watchlist.
+      responses:
+        '200':
+          description: Item removed from watchlist
+        '404':
+          description: Item not found in watchlist
+  paths:
+  /items/{itemId}/edit:
+    put:
+      summary: Edit an auction item
+      description: Update the details of an auction item owned by the authenticated user.
+      tags:
+        - "M04: Auction Management and Transactions"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+          description: The ID of the auction item to edit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                starting_bid:
+                  type: number
+                category:
+                  type: string
+              required:
+                - name
+                - description
+                - starting_bid
+                - category
+      responses:
+        '200':
+          description: Auction item updated successfully
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized - User must be the owner of the item
+        '404':
+          description: Item not found
+
+
+  /items/{itemId}/delete:
+    delete:
+      summary: Delete an auction item
+      description: Delete an auction item owned by the authenticated user.
+      tags:
+        - "M04: Auction Management and Transactions"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+          description: The ID of the auction item to delete.
+      responses:
+        '200':
+          description: Auction item deleted successfully
+        '401':
+          description: Unauthorized - User must be the owner of the item
+        '404':
+          description: Item not found
+
+
+  /transactions:
+    get:
+      summary: List all transactions
+      description: Retrieve a list of all transactions associated with the user's auctions or bids.
+      tags:
+        - "M04: Auction Management and Transactions"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    transactionId:
+                      type: integer
+                    itemId:
+                      type: integer
+                    buyer:
+                      type: string
+                    seller:
+                      type: string
+                    amount:
+                      type: number
+                    status:
+                      type: string
+                    transactionDate:
+                      type: string
+                      format: date-time
+        '401':
+          description: Unauthorized - Invalid or missing token
+
+
+  /transactions/{transactionId}:
+    get:
+      summary: View a specific transaction
+      description: Retrieve details of a specific transaction.
+      tags:
+        - "M04: Auction Management and Transactions"
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: transactionId
+          required: true
+          schema:
+            type: integer
+          description: The ID of the transaction to view.
+      responses:
+        '200':
+          description: Transaction details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transactionId:
+                    type: integer
+                  itemId:
+                    type: integer
+                  buyer:
+                    type: string
+                  seller:
+                    type: string
+                  amount:
+                    type: number
+                  status:
+                    type: string
+                  transactionDate:
+                    type: string
+                    format: date-time
+        '404':
+          description: Transaction not found
+        '401':
+          description: Unauthorized - Invalid or missing token
+
+
+  /admin/users:
+    get:
+      summary: "Admin: List all users"
+      description: Retrieve all registered users (admin-only).
+      tags:
+        - "M05: Admin & Static Pages"
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    email:
+                      type: string
+                    role:
+                      type: string
+        '403':
+          description: Forbidden
+  /admin/users/{userId}:
+    delete:
+      summary: "Admin: Delete a user"
+      description: "Allow an admin to delete a specific user by their ID."
+      tags:
+        - "M05: Admin & Static Pages"
+      security:
+        - AdminAuth: []  # Ensure the admin is authenticated
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+          description: "The ID of the user to delete."
+      responses:
+        '200':
+          description: "User deleted successfully"
+        '404':
+          description: "User not found"
+        '403':
+          description: "Forbidden - Admin rights required"
+        '401':
+          description: "Unauthorized - Invalid or missing token"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+    AdminAuth:
+      type: apiKey
+      name: Authorization
+      in: header
+  schemas:
+    AuctionItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        starting_bid:
+          type: number
+        current_bid:
+          type: number
+
+
