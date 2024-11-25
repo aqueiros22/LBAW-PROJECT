@@ -15,7 +15,7 @@
         </div>
 
 
-        <form method="GET" action="{{ route('auctions.index') }}" class="filter-form">
+        <form method="GET" action="{{ route('auctions.index') }}" class="filter-form" id="search-form">
             <div class="field is-flex filter-container">
                 <div class="control is-expanded">
                     <input 
@@ -25,7 +25,6 @@
                         id="search" 
                         value="{{ request('search') }}" 
                         placeholder="Enter auction name..." 
-                        onkeypress="if(event.keyCode === 13) this.form.submit()"
                     >
                 </div>
 
@@ -43,37 +42,13 @@
                 </div>
             </div>
         </form>
+        <div id="auction-results">
+
+        </div>
         @if ($auctions->isEmpty())
             <p>No auctions available.</p>
         @else
-            <div class="columns is-multiline">
-            @foreach ($auctions as $auction)
-                <div class="column is-one-third">
-                    <a href="{{ route('auction.show', $auction->id) }}">
-                    <div class="auctions">
-                        <a href="{{ route('auction.show', $auction->id) }}">
-                        <div class="auctions-image">
-                            <a href="{{ route('auction.show', $auction->id) }}">
-                            @if ($auction->image)
-                                <img src="{{ asset($auction->image) }}" alt="Auction Image" class="img-fluid">
-                            @else
-                                <img src="https://diario.e-leiloes.com.br/wp-content/uploads/2024/08/diferencas-entre-leilao-judicial-leilao-extrajudicial.jpg" alt="Placeholder Image" class="img-fluid">
-                            @endif
-                        </div>
-                        <div class="auctions-content">
-                            <div class="title-auctions">
-                                <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
-                            </div>
-                            <p>{{ $auction->description_ }}</p>
-                            <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
-                            <p>End Date: {{ $auction->enddate }}</p>
-                            <p>Created By: {{ $auction->user->name }}</p>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-
-            </div>
+            @include('partials.auction_list', ['auctions' => $auctions])
         @endif
     </div>
 @endsection

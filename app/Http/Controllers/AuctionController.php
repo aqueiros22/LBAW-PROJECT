@@ -33,6 +33,10 @@ class AuctionController extends Controller
         $auctions = $query->with('user')->get();
         $categories = Category::all();
 
+        if ($request->ajax()) {
+            return view('partials.auction_list', compact('auctions'))->render();
+        }
+        
         return view('pages.auctions.index', compact('auctions', 'categories', 'categoryId'));
     }
 
