@@ -24,7 +24,10 @@ class AuctionController extends Controller
         }
 
         if ($search) {
-            $query->where('title', 'ILIKE', '%' . $search . '%');
+            $searchTerms = explode(' ', $search);
+            foreach ($searchTerms as $term) {
+                $query->where('title', 'ILIKE', '%' . $term . '%');
+            }
         }
 
         $auctions = $query->with('user')->get();
