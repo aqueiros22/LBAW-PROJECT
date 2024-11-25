@@ -297,8 +297,8 @@ END TRANSACTION;
 -- Populate users table
 INSERT INTO users (name, email, password) VALUES
 ('John Doe','admin@example.com','$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('Jane Smith', 'jane.smith@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
-('Alice Johnson', 'alice.johnson@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
+('Jane Smith', 'jane.smith@example.com', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
+('Alice Johnson', 'alice.johnson@example.com', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
 ('Bob Brown', 'bob.brown@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
 ('Charlie Davis', 'charlie.davis@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
 ('Diana Evans', 'diana.evans@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
@@ -306,6 +306,8 @@ INSERT INTO users (name, email, password) VALUES
 ('Frank Green', 'frank.green@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
 ('Grace Harris', 'grace.harris@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K'),
 ('Hank Irving', 'hank.irving@example.com', '$2y$10$e0MYzXyjpJS7Pd0RVvHwHeFupQeVh1u1r7/3GmY5x9e6k9W9l7G2K');
+
+INSERT INTO admin_ (id_user) VALUES (1);
 
 -- Populate registered_user table
 INSERT INTO registered_user (id_user, user_reviewed) VALUES
@@ -322,7 +324,7 @@ INSERT INTO registered_user (id_user, user_reviewed) VALUES
 
 -- Populate auction table
 INSERT INTO auction (title, reserveprice, description_, status_, startdate, enddate, id_user) VALUES
-('Antique Vase', 50.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days',1),
+('Antique Vase', 50.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days',5),
 ('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days',2),
 ('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days',3),
 ('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days',4),
@@ -336,16 +338,16 @@ INSERT INTO auction (title, reserveprice, description_, status_, startdate, endd
 
 -- Populate bid table
 INSERT INTO bid (amount, id_user, id_auction, date_) VALUES
-(150.00, 1, 1, CURRENT_TIMESTAMP),
-(5500.00, 2, 2, CURRENT_TIMESTAMP),
-(250.00, 3, 3, CURRENT_TIMESTAMP),
-(900.00, 4, 4, CURRENT_TIMESTAMP),
-(350.00, 5, 5, CURRENT_TIMESTAMP),
-(200.00, 6, 6, CURRENT_TIMESTAMP),
-(300.00, 7, 7, CURRENT_TIMESTAMP),
-(450.00, 8, 8, CURRENT_TIMESTAMP),
-(600.00, 9, 9, CURRENT_TIMESTAMP),
-(30.00, 10, 10, CURRENT_TIMESTAMP);
+(150.00, 4, 2, CURRENT_TIMESTAMP),
+(5500.00, 2, 3, CURRENT_TIMESTAMP),
+(250.00, 3, 4, CURRENT_TIMESTAMP),
+(900.00, 4, 5, CURRENT_TIMESTAMP),
+(350.00, 5, 6, CURRENT_TIMESTAMP),
+(200.00, 6, 7, CURRENT_TIMESTAMP),
+(300.00, 7, 8, CURRENT_TIMESTAMP),
+(450.00, 8, 9, CURRENT_TIMESTAMP),
+(600.00, 9, 10, CURRENT_TIMESTAMP),
+(30.00, 10, 1, CURRENT_TIMESTAMP);
 
 -- Populate review table
 INSERT INTO review (id_user, id_auction, content, rating, date_) VALUES
@@ -404,7 +406,7 @@ INSERT INTO item_category (id_item, id_category) VALUES
 BEGIN;
 -- Insert auction
 INSERT INTO auction (title, description_, startdate, enddate, reserveprice, status_, suspend_, id_user)
-VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE, 1);
+VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE, 2);
 
 -- Insert item associated with the auction
 INSERT INTO item (id_category, id_auction)

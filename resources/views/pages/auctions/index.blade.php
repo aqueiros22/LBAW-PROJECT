@@ -7,7 +7,11 @@
         <h1 class="my-4">Auctions</h1>
 
         <div class="mb-4 text-right">
+        @if(Auth::user()->isAdmin())
+
+        @else
             <a href="{{ route('auction.create') }}" class="btn btn-create-auction">Create Auction</a>
+        @endif
         </div>
 
 

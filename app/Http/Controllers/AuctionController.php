@@ -96,9 +96,10 @@ class AuctionController extends Controller
     {
         $auction = Auction::findOrFail($id);
 
-        if ($auction->id_user !== auth()->id()) {
+        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
+    
 
         $auction->delete();
 
@@ -108,9 +109,10 @@ class AuctionController extends Controller
     {
         $auction = Auction::with('item')->findOrFail($id);
 
-        if ($auction->id_user !== auth()->id()) {
+        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
+    
 
         // Ensure dates are DateTime objects
         $auction->startdate = new \DateTime($auction->startdate);

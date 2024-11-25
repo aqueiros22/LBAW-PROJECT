@@ -22,35 +22,48 @@
                     <p>No bids yet.</p>
                 @endif
             </div>
-            <a href="{{ url()->previous() }}" class="button is-primary mt-4">Back to Auctions</a>
         </div>
+        @if(Auth::user()->isAdmin())
+            <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction (Admin)</a>
+            <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('As an admin, are you sure you want to delete this auction?')">
+                    Delete Auction (Admin)
+                </button>
+            </form>
 
-        @if (auth()->id() !== $auction->user->id)
-            @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
-                <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
-                    @csrf
-                    <div class="form-group">
-                        <label for="amount">Bid Amount</label>
-                        <input type="number" name="amount" id="amount" class="form-control" required>
-                    </div>
-                    <input type="hidden" name="id_auction" value="{{ $auction->id }}">
-                    <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
-                </form>
-            @else
-                <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
-            @endif
+        @endif
+        @if(Auth::user()->isAdmin())    
+
         @else
-                <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>
-                <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger"
-                            onclick="return confirm('Are you sure you want to delete this auction?')">
-                        Delete Auction
-                    </button>
-                </form>
-            @endif
-
+            @if (auth()->id() !== $auction->user->id)
+                @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
+                    <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
+                        @csrf
+                        <div class="form-group">
+                            <label for="amount">Bid Amount</label>
+                            <input type="number" name="amount" id="amount" class="form-control" required>
+                        </div>
+                        <input type="hidden" name="id_auction" value="{{ $auction->id }}">
+                        <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
+                    </form>
+                @else
+                    <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
+                @endif
+            @else
+                    <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>
+                    <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to delete this auction?')">
+                            Delete Auction
+                        </button>
+                    </form>
+                @endif
+        @endif
         <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4"">View Bid History</a>
         <a href="{{ route('auctions.index')}}" class="btn btn-edit mt-4"">Back to Auctions</a>
     </div>
