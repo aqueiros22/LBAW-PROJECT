@@ -64,8 +64,8 @@ CREATE TABLE auction (
     description_ TEXT NOT NULL,
     status_ VARCHAR(50) NOT NULL,
     suspend_ BOOLEAN DEFAULT FALSE,
-    startdate DATE NOT NULL,
-    enddate DATE NOT NULL CHECK (enddate > startdate),
+    startdate TIMESTAMP NOT NULL,
+    enddate TIMESTAMP NOT NULL CHECK (enddate > startdate),
     id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     auction_image VARCHAR(255)
 );

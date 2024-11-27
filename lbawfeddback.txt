@@ -4,3 +4,8 @@ log out nas user stories
 revision history
 userstories de admin para users
 fotter para wireframe
+
+
+fazer wiki
+ter authorship
+estar mais atento à checklist
