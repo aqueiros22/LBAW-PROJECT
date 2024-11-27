@@ -377,31 +377,10 @@ INSERT INTO watchlist (added_date) VALUES
 
 -- Populate item table
 INSERT INTO category (category, description_) VALUES
-('Antiques', 'Items that are over 100 years old.'),
+('Books', 'Printed and digital books, rare editions, and manuscripts.'),
 ('Collectibles', 'Items that are rare and valuable.');
 
-INSERT INTO item (id_category, id_auction) VALUES
-(1,1),
-(2,2),
-(1,3),
-(2,4),
-(1,5),
-(2,6),
-(1,7),
-(2,8),
-(1,9),
-(2,10);
-INSERT INTO item_category (id_item, id_category) VALUES
-(1, 1),
-(2, 2),
-(3, 1),
-(4, 2),
-(5, 1),
-(6, 2),
-(7, 1),
-(8, 2),
-(9, 1),
-(10, 2);
+
 
 BEGIN;
 -- Insert auction
@@ -413,8 +392,34 @@ INSERT INTO item (id_category, id_auction)
 VALUES (1,11);
 
 -- Insert category if it doesn’t exist
-INSERT INTO category (id, category, description_)
-VALUES (3, 'Sample Category', 'Sample Description')
+INSERT INTO category (id, category, description_) VALUES 
+(3, 'Clothing', 'Apparel and fashion items, including vintage and luxury wear.'),
+(4, 'Electronics', 'Devices and gadgets, from vintage tech to modern innovations.'),
+(5, 'Furniture', 'Home and office furniture, including antique and custom pieces.'),
+(6, 'Others', 'Other categories')
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO item (id_category, id_auction) VALUES
+(5,1),
+(6,2),
+(6,3),
+(4,4),
+(4,5),
+(3,6),
+(6,7),
+(4,8),
+(4,9),
+(1,10);
+INSERT INTO item_category (id_item, id_category) VALUES
+(1, 1),
+(2, 2),
+(3, 1),
+(4, 2),
+(5, 1),
+(6, 2),
+(7, 1),
+(8, 2),
+(9, 1),
+(10, 2);
 
 COMMIT;
