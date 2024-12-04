@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Http\Controllers\FileController;
 
 
 class User extends Authenticatable
@@ -91,6 +92,14 @@ class User extends Authenticatable
     {
     return $this->admin()->exists();
     }
+    public function getProfileImage() {
+        if ($this->profile_image) {
+            return asset('public/profile' . $this->profile_image);
+        } else {
+            return asset('public/profile/l6AhRFVwZLMatJKLycOmWqEVjmdFRWg4mi1XOPLI.png'); // Path to a default image
+        }
+    }
+    
 
 
 }
