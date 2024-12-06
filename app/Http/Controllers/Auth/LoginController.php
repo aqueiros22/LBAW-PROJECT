@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -28,6 +29,15 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
+
+        $user = \App\Models\User::where('email', $request->email)->first();
+
+        if ($user->is_blocked) {
+            // Blocked user, prevent login
+            return redirect()->route('login')
+            ->withSuccess('Your account has been blocked. Please contact support.');
+            
+        }
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
