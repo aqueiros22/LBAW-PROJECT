@@ -25,6 +25,7 @@ class AdminController extends Controller
         if ($user) {
             $user->is_blocked = false;
             $user->save();
+            $user->appeals()->delete();
         }
 
         return back()->with('status', 'User has been unblocked');
