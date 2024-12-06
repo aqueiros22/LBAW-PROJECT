@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\UserController;
 
 
 /*
@@ -137,6 +138,7 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 });
 
 Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
+Route::delete('/user/{id}', [UserController::class, 'destroy'])->middleware('is_admin')->name('user.destroy');
 Route::post('/user/{id}/block', [AdminController::class, 'blockUser'])->name('user.block');
 Route::post('/user/{id}/unblock', [AdminController::class, 'unblockUser'])->name('user.unblock');
 

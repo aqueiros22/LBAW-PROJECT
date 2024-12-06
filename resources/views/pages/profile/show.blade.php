@@ -24,14 +24,22 @@
                     @if ($user->is_blocked)
                         <form method="POST" action="{{ route('user.unblock', $user->id) }}" style="display:inline;">
                             @csrf
-                            <button type="submit" class="btn btn-success mt-4">Unblock User</button>
+                            <button type="submit" class="btn btn-success mt-4">UNBLOCK USER(Admin)</button>
                         </form>
                     @else
                         <form method="POST" action="{{ route('user.block', $user->id) }}" style="display:inline;">
                             @csrf
-                            <button type="submit" class="btn btn-danger mt-4">Block User</button>
+                            <button type="submit" class="btn btn-danger mt-4">BLOCK USER(Admin)</button>
                         </form>
                     @endif
+                    <form method="POST" action="{{ route('user.destroy', $user->id) }}" style="display:inline;" class="mt-4">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('As an admin, are you sure you want to delete this user? This action cannot be undone.')">
+                            DELETE USER(Admin)
+                        </button>
+                    </form>
                 @endif
             </div>
         </div>
