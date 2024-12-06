@@ -118,6 +118,8 @@ Route::controller(LoginController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
 });
 
+Route::post('login/appeal', [LoginController::class, 'submitAppeal'])->name('login.appeal');
+
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');

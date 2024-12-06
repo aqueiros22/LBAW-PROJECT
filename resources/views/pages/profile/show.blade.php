@@ -40,7 +40,23 @@
                                 DELETE USER(Admin)
                             </button>
                         </form>
-                    
+                        @if ($user->is_blocked)
+                            <h3 class="my-4">User Appeal</h3>
+                            @if ($user->appeals->isEmpty())
+                                <p>No appeals have been submitted by this user.</p>
+                            @else
+                                <div class="card mt-4">
+                                    <div class="card-body">
+                                        @foreach ($user->appeals as $appeal)
+                                            <div class="appeal">
+                                                <p><strong>Appeal Content:</strong> {{ $appeal->content }}</p>
+                                                <hr>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
                     @endif <!-- Closing the condition -->
                 @endif
             </div>

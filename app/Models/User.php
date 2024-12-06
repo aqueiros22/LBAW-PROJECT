@@ -84,6 +84,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Auction::class, 'id_user');
     }
+    public function appeals()
+    {
+        return $this->hasMany(UserAppeal::class, 'id_user');
+    }
     public function admin()
     {
     return $this->hasOne(Admin::class, 'id_user');

@@ -22,7 +22,26 @@
                         {{ session('success') }}
                     </div>
                 @endif
+                @if (session('is_blocked'))
+                    <div class="mt-4 alert alert-danger">
+                        <p>Your account has been blocked. {{ session('appeal_submitted') ? 'You have already submitted an appeal.' : 'Please submit an appeal to the support team.' }}</p>
+                    </div>
 
+                    @if (!session('appeal_submitted'))
+                        <form action="{{ route('login.appeal') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="id_user" value="{{ session('user_id') }}">
+                            <div class="mb-3">
+                                <label for="content" class="form-label">Appeal Message</label>
+                                <textarea id="content" name="content" class="form-control" rows="3" required></textarea>
+                                @error('content')
+                                <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Appeal</button>
+                        </form>
+                    @endif
+                @endif
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
                     <div class="form-group">

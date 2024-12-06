@@ -11,7 +11,7 @@ class ProfileController extends Controller
 {
     public function show($id)
     {
-        $user = User::with('auctions')->findOrFail($id);
+        $user = User::with('appeals', 'auctions')->findOrFail($id);
         return view('pages.profile.show', compact('user'));
     }
     
@@ -56,4 +56,6 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.show', $user->id)->with('success', 'Profile updated successfully.');
     }
+
+
 }
