@@ -100,6 +100,9 @@ class User extends Authenticatable
         }
     }
     
-
+    public function favourites(): HasMany
+    {
+        return $this->hasMany(Favourite::class);
+    }
 
 }

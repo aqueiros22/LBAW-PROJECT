@@ -16,6 +16,7 @@ use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\FavouriteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -143,3 +144,6 @@ Route::controller(GoogleController::class)->group(function () {
 });
 
 Route::post('/file/upload', [FileController::class, 'upload']);
+
+Route::post('/favourites/toggle/{auction}', [FavouriteController::class, 'toggleFavourite'])->name('favourites.toggle');
+Route::get('/favourites', [FavouriteController::class, 'index'])->name('favourites.index');

@@ -447,3 +447,33 @@ h1 {
   color: #554cfa;
 
 }
+
+.btn-favourite {
+  background: none;
+  border: 2px solid #ff0000;
+  color: #ff0000;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 50%;
+}
+
+.btn-favourite .fa-heart {
+  color: #ff0000;
+}
+
+.btn-favourite .fa-heart-o {
+  color: #ff0000;
+}
+
+.btn-favourite.favourited {
+  background: #ff0000;
+  color: #fff;
+}
+
+.btn-favourite.favourited .fa-heart {
+  color: #fff;
+}

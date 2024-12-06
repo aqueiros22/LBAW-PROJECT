@@ -18,6 +18,12 @@
                     </p>
                 </div>
                 <p id="auction-timer" class="timer"></p>
+                <form method="POST" action="{{ route('favourites.toggle', $auction->id) }}" style="display: inline;">
+                    @csrf
+                    <button type="submit" class="btn btn-favourite {{ $auction->favourites->contains('user_id', auth()->id()) ? 'favourited' : '' }}">
+                        <i class="fa fa-heart{{ $auction->favourites->contains('user_id', auth()->id()) ? '' : '-o' }}"></i>
+                    </button>
+                </form>
 
                 <div id="auction-data" data-enddate="{{ $auction->enddate }}"></div>
 

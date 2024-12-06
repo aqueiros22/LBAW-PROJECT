@@ -63,5 +63,9 @@ class Auction extends Model
     {
         return $this->hasOne(Item::class, 'id_auction');
     }
+    public function favourites(): HasMany
+    {
+        return $this->hasMany(Favourite::class);
+    }
 
 }
