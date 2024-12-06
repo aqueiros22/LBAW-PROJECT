@@ -44,7 +44,8 @@ CREATE TABLE users (
     password VARCHAR(255),
     google_id VARCHAR,
     remember_token VARCHAR,
-    profile_image VARCHAR(255)
+    profile_image VARCHAR(255),
+    is_blocked BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE registered_user (

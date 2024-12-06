@@ -16,6 +16,8 @@ use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\AdminController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -135,6 +137,8 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 });
 
 Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
+Route::post('/user/{id}/block', [AdminController::class, 'blockUser'])->name('user.block');
+Route::post('/user/{id}/unblock', [AdminController::class, 'unblockUser'])->name('user.unblock');
 
 
 Route::controller(GoogleController::class)->group(function () {

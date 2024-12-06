@@ -20,6 +20,19 @@
                 @if (Auth::id() === $user->id)
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                 @endif
+                @if(Auth::user() && Auth::user()->isAdmin())
+                    @if ($user->is_blocked)
+                        <form method="POST" action="{{ route('user.unblock', $user->id) }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-success mt-4">Unblock User</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('user.block', $user->id) }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-danger mt-4">Block User</button>
+                        </form>
+                    @endif
+                @endif
             </div>
         </div>
 
