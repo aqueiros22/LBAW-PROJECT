@@ -1,4 +1,3 @@
-<!-- File: resources/views/pages/profile/show.blade.php -->
 @extends('layouts.app')
 
 @section('title', 'Profile')
@@ -21,25 +20,28 @@
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                 @endif
                 @if(Auth::user() && Auth::user()->isAdmin())
-                    @if ($user->is_blocked)
-                        <form method="POST" action="{{ route('user.unblock', $user->id) }}" style="display:inline;">
+                    @if (Auth::id() != $user->id) <!-- Opening the condition -->
+                        @if ($user->is_blocked)
+                            <form method="POST" action="{{ route('user.unblock', $user->id) }}" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-success mt-4">UNBLOCK USER(Admin)</button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('user.block', $user->id) }}" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-danger mt-4">BLOCK USER(Admin)</button>
+                            </form>
+                        @endif
+                        <form method="POST" action="{{ route('user.destroy', $user->id) }}" style="display:inline;" class="mt-4">
                             @csrf
-                            <button type="submit" class="btn btn-success mt-4">UNBLOCK USER(Admin)</button>
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger"
+                                    onclick="return confirm('As an admin, are you sure you want to delete this user? This action cannot be undone.')">
+                                DELETE USER(Admin)
+                            </button>
                         </form>
-                    @else
-                        <form method="POST" action="{{ route('user.block', $user->id) }}" style="display:inline;">
-                            @csrf
-                            <button type="submit" class="btn btn-danger mt-4">BLOCK USER(Admin)</button>
-                        </form>
-                    @endif
-                    <form method="POST" action="{{ route('user.destroy', $user->id) }}" style="display:inline;" class="mt-4">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger"
-                                onclick="return confirm('As an admin, are you sure you want to delete this user? This action cannot be undone.')">
-                            DELETE USER(Admin)
-                        </button>
-                    </form>
+                    
+                    @endif <!-- Closing the condition -->
                 @endif
             </div>
         </div>
@@ -86,8 +88,4 @@
         <input name="type" type="text" value="profile" hidden>
         <button type="submit">Submit</button>
     </form>
-
-
-
 @endsection
-
