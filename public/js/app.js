@@ -90,3 +90,44 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+document.addEventListener('DOMContentLoaded', function() {
+    const favouriteForm = document.getElementById('favourite-form');
+
+    if (favouriteForm) {
+        favouriteForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(favouriteForm);
+            const url = favouriteForm.action;
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const button = favouriteForm.querySelector('button');
+                    const icon = button.querySelector('i');
+
+                    if (data.favourited) {
+                        button.classList.add('favourited');
+                        icon.classList.remove('fa-heart-o');
+                        icon.classList.add('fa-heart');
+                    } else {
+                        button.classList.remove('favourited');
+                        icon.classList.remove('fa-heart');
+                        icon.classList.add('fa-heart-o');
+                    }                    
+                    icon.offsetWidth; 
+                }
+                
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    }
+});
