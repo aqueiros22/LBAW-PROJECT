@@ -29,6 +29,23 @@ class AuctionController extends Controller
                 $query->where('title', 'ILIKE', '%' . $term . '%');
             }
         }
+        if ($request->filled('sort_by')) {
+            switch ($request->sort_by) {
+                case 'price_asc':
+                    $query->orderBy('reserveprice', 'asc');
+                    break;
+                case 'price_desc':
+                    $query->orderBy('reserveprice', 'desc');
+                    break;
+                case 'enddate_asc':
+                    $query->orderBy('enddate', 'asc');
+                    break;
+                case 'enddate_desc':
+                    $query->orderBy('enddate', 'desc');
+                    break;
+            }
+        }
+
 
         $auctions = $query->with('user')->get();
         $categories = Category::all();

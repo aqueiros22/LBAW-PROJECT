@@ -20,7 +20,11 @@
                                 <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
                             </div>
                             <p>{{ $auction->description_ }}</p>
-                            <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
+                            @if ($auction->bids->isNotEmpty())
+                                <p>Highest Bid: ${{ number_format($auction->bids->max('amount'), 2) }}</p>
+                            @else
+                                <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
+                            @endif
                             <p>End Date: {{ $auction->enddate }}</p>
                             <p>Created By: {{ $auction->user->name }}</p>
                         </div>

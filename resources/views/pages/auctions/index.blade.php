@@ -33,24 +33,30 @@
                         placeholder="Enter auction name..."
                     >
                 </div>
-
-                <div class="control">
-                    <div class="select category-select">
-                        <select name="category_id" id="category">
-                            <option value="">All Categories</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->category }}
-                                </option>
-                            @endforeach
-                        </select>
+                <div class="select category-select">
+                    <select name="category_id" id="category">
+                        <option value="">All Categories</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
+                                {{ $category->category }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
+                <div class="select category-select">
+                    <select name="sort_by" id="sort_by">
+                        <option value ="default">Sort by</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="enddate_asc">End Date: Sooner to Later</option>
+                        <option value="enddate_desc">End Date: Later to Sooner</option>
+                    </select>
                 </div>
-            </div>
+        </div>
         </form>
         <div id="auction-results">
 
         </div>
       
-    </div>
+
 @endsection

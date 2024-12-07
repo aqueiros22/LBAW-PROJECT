@@ -35,7 +35,9 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function() {
   const searchInput = document.getElementById('search');
   const categorySelect = document.getElementById('category');
+  const sortBySelect = document.getElementById('sort_by');
   const searchForm = document.getElementById('search-form');
+  
   const auctionResults = document.getElementById('auction-results');
 
   if (!searchForm) {
@@ -54,6 +56,9 @@ document.addEventListener('DOMContentLoaded', function() {
   categorySelect.addEventListener('change', function() {
       fetchAuctions();
   });
+  sortBySelect.addEventListener('change', function() {
+    fetchAuctions();
+    });
 
   function fetchAuctions() {
       const formData = new FormData(searchForm);
@@ -72,6 +77,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   fetchAuctions();
 });
+
 document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('auction_image');
     const fileNameDisplay = document.querySelector('.file-name');
