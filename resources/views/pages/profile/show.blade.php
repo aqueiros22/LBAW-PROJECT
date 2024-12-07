@@ -19,8 +19,8 @@
                 <p class="card-text">Email: {{ $user->email }}</p>
                 @if (Auth::id() === $user->id)
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
-                    <a href="{{ route('favourites.index') }}" class="btn btn-secondary">View My Favorite Auctions</a>
-                    <a href="{{ route('balance.add') }}" class="btn btn-secondary">Add Credit</a>
+                    <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
+                    <a href="{{ route('balance.add') }}" class="btn btn-edit mt-4">Add Credit</a>
                 @endif
             </div>
         </div>

@@ -12,7 +12,10 @@
             @else
                 @if(Auth::user() && Auth::user()->isAdmin())
                 @else
-                    <a href="{{ route('auction.create') }}" class="btn btn-create-auction">Create Auction</a>
+                    <div class = "main">
+                        <a href="{{ route('bids.history') }}" class="btn btn-create-auction">My Bidding History</a>
+                        <a href="{{ route('auction.create') }}" class="btn btn-create-auction">Create Auction</a>
+                    </div>
                 @endif
             @endif
         </div>

@@ -18,6 +18,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FavouriteController;
 use App\Http\Controllers\BalanceController;
+use App\Http\Controllers\BidHistoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,6 +57,7 @@ Route::controller(BidController::class)->group(function () {
     Route::post('/bids', 'store')->name('bids.store');
     Route::delete('/bids/{id}', 'destroy');
 });
+Route::get('/bids/history', [BidHistoryController::class, 'index'])->name('bids.history');
 
 // Reviews
 Route::controller(ReviewController::class)->group(function () {
