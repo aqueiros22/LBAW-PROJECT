@@ -37,6 +37,7 @@
         <section id="content">
             @yield('content')
         </section>
+        @include('layouts.footer')
     </main>
 </body>
 </html>

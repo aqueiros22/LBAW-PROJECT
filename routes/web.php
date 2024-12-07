@@ -19,6 +19,7 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\FavouriteController;
 use App\Http\Controllers\BalanceController;
 use App\Http\Controllers\BidHistoryController;
+use App\Http\Controllers\PageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -153,3 +154,7 @@ Route::get('/favourites', [FavouriteController::class, 'index'])->name('favourit
 
 Route::get('/balance/add', [BalanceController::class, 'showAddCreditForm'])->name('balance.add');
 Route::post('/balance/add', [BalanceController::class, 'addCredit'])->name('balance.add.post');
+
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/features', [PageController::class, 'features'])->name('features');
+Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
