@@ -46,7 +46,8 @@ CREATE TABLE users (
     password VARCHAR(255),
     google_id VARCHAR,
     remember_token VARCHAR,
-    profile_image VARCHAR(255)
+    profile_image VARCHAR(255),
+    balance DECIMAL(10, 2) DEFAULT 0
 );
 
 CREATE TABLE registered_user (

@@ -25,7 +25,9 @@
         <h1 class="site-name"><a href="{{ url('/auctions') }}">QuickHammer</a></h1>
         @if (Auth::check())
             <div class="user-info">
+                <p class="balance">Balance: ${{ number_format(Auth::user()->balance, 2) }}</p>
                 <a class="button logout-button" href="{{ url('/logout') }}">Logout</a>
+                
                 <a class="button" href="{{ route('profile.show', ['id' => Auth::user()->id]) }}">{{ Auth::user()->name }}</a>
             </div>
         @endif

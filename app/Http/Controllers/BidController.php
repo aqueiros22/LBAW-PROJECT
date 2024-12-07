@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Bid;
+use App\Models\Auction;
+use Illuminate\Support\Facades\Auth;
 
 class BidController extends Controller
 {
@@ -13,13 +15,37 @@ class BidController extends Controller
             'amount' => 'required|numeric|min:0.01',
             'id_auction' => 'required|exists:auction,id',
         ]);
+        
+        
+        $user = Auth::user();
+        $bidAmount = $request->amount;
 
+        // Verificar se o usuário tem saldo suficiente
+        if ($user->balance < $bidAmount) {
+            return redirect()->back()->withErrors('You do not have enough balance to place this bid.');
+        }
+
+        $highestBid = Bid::where('id_auction', $request->id_auction)->orderBy('amount', 'desc')->first();
+        if ($highestBid !== null && $bidAmount <= $highestBid->amount) {
+            return redirect()->back()->withErrors('Your bid must be higher than the current highest bid.');
+        }
+
+        if ($highestBid !== null) {
+            $previousHighestBidder = $highestBid->user;
+            $previousHighestBidder->balance += $highestBid->amount;
+            $previousHighestBidder->save();
+        }
+
+        // Criar bid
         $bid = new Bid();
-        $bid->amount = $request->amount;
+        $bid->amount = $bidAmount;
         $bid->id_user = auth()->id();
         $bid->id_auction = $request->id_auction;
         $bid->date_ = now();
         $bid->save();
+
+        $user->balance -= $bidAmount;
+        $user->save();
 
         return redirect()->back()->with('success', 'Bid placed successfully.');
     }

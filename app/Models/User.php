@@ -28,6 +28,7 @@ class User extends Authenticatable
         'password',
         'google_id',
         'profile_image',
+        'balance',
     ];
 
     /**
@@ -48,6 +49,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'balance' => 'decimal:2',
     ];
 
 
