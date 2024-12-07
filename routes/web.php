@@ -105,13 +105,10 @@ Route::controller(ItemController::class)->group(function () {
     Route::delete('/items/{id}', 'destroy');
 });
 
-// Reports
-Route::controller(ReportController::class)->group(function () {
-    Route::get('/reports', 'index');
-    Route::post('/reports', 'store');
-    Route::put('/reports/{id}', 'update');
-    Route::delete('/reports/{id}', 'destroy');
-});
+Route::get('/reports/create/{id}', [ReportController::class, 'create'])->name('reports.create');
+Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+Route::get('/auctions/{id}/reports', [ReportController::class, 'show'])->name('reports.show');
+
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {

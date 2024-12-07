@@ -21,6 +21,8 @@ class Report extends Model
         'date_',
     ];
 
+    public $timestamps = false;
+
     public function auction(): BelongsTo
     {
         return $this->belongsTo(Auction::class, 'id_auction');

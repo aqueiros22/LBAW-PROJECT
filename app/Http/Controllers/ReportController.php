@@ -2,33 +2,55 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Auction;
 use App\Models\Report;
+
 
 class ReportController extends Controller
 {
-    public function index()
+
+    public function create($id)
     {
-        $reports = Report::all();
-        return view('reports.index', compact('reports'));
+        // Fetch the auction
+        $auction = Auction::findOrFail($id);
+
+        // Fetch the reports related to this auction
+        $reports = Report::where('id_auction', $id)->get();
+
+        // Pass both auction and reports to the view
+        return view('pages.reports.create', compact('auction', 'reports'));
     }
+
+
+
+    public function show($id)
+    {
+        $auction = Auction::findOrFail($id);
+        $reports = Report::where('id_auction', $auction->id)->orderBy('created_at', 'desc')->get();
+
+        return view('reports.show', compact('auction', 'reports'));
+    }
+
+
 
     public function store(Request $request)
     {
-        $report = Report::create($request->all());
-        return redirect()->back();
-    }
+        $request->validate([
+            'id_auction' => 'required|exists:auction,id',
+            'type_' => 'required|string|max:50',
+            'description_' => 'required|string',
+        ]);
 
-    public function update(Request $request, $id)
-    {
-        $report = Report::findOrFail($id);
-        $report->update($request->all());
-        return redirect()->back();
-    }
+        \App\Models\Report::create([
+            'id_auction' => $request->id_auction,
+            'id_user' => auth()->id(),
+            'type_' => $request->type_,
+            'description_' => $request->description_,
+            'state_' => 'Waiting',
+            'date_' => now(),
+        ]);
 
-    public function destroy($id)
-    {
-        $report = Report::findOrFail($id);
-        $report->delete();
-        return redirect()->back();
+        return redirect()->route('auctions.index')->with('success', 'Your report has been successfully submitted. Thank you for your feedback!');
     }
 }
+

@@ -116,5 +116,10 @@
            
         <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4"">View Bid History</a>
         <a href="{{ route('auctions.index')}}" class="btn btn-edit mt-4"">Back to Auctions</a>
+        @auth
+            @if (auth()->check() && auth()->id() !== $auction->user->id)
+                <a href="{{ route('reports.create', $auction->id) }}" class="btn btn-edit mt-4">Report Auction</a>
+            @endif
+        @endauth
     </div>
 @endsection
