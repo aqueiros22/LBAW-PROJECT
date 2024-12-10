@@ -1,4 +1,3 @@
-<!-- File: resources/views/pages/profile/show.blade.php -->
 @extends('layouts.app')
 
 @section('title', 'Profile')
@@ -42,9 +41,9 @@
                                 @endif
                             </div>
                             <div class="auctions-content">
-                            <div class="title-auctions">
-                                <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
-                            </div>
+                                <div class="title-auctions">
+                                    <a href="{{ route('auction.show', $auction->id) }}">{{ $auction->title }}</a>
+                                </div>
                                 <p class="subtitle">{{ $auction->description_ }}</p>
                                 <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
                                 <p>End Date: {{ $auction->enddate }}</p>
@@ -54,21 +53,44 @@
                 @endforeach
             </div>
         @endif
-    </div>
-    <div class="profile">
-        <h3>Profile</h3>
-        <h4>&#64;{{ $user->username }}</h4>
-        <img src="{{ $user->getProfileImage() }}">
-    </div>
-    <form method="POST" action="/file/upload" enctype="multipart/form-data">
-        @csrf
-        <input name="file" type="file" required>
-        <input name="id" type="number" value="{{ $user->id }}" hidden>
-        <input name="type" type="text" value="profile" hidden>
-        <button type="submit">Submit</button>
-    </form>
+
+        @if (Auth::check() && Auth::id() !== $user->id)
+            <div class="rate-button-container">
+                <a href="{{ route('review.create', $user->id) }}" class="btn btn-edit mt-4">Rate {{ $user->name }}</a>
+            </div>
+        @endif
 
 
+        <h2 class="my-4 section-header">Reviews</h2>
+
+            @if ($user->reviewsReceived->isEmpty())
+                <p>No reviews yet.</p>
+            @else
+                <div class="reviews-container">
+                    @foreach ($user->reviewsReceived as $review)
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-rating">
+                                    <span class="rating-stars">
+                                        {{ str_repeat('★', $review->rating) }}
+                                        {{ str_repeat('☆', 5 - $review->rating) }}
+                                    </span>
+                                </div>
+                                <div class="review-author">
+                                    @if ($review->reviewer)
+                                        <span class="reviewer-name">By: {{ $review->reviewer->name }}</span>
+                                    @else
+                                        <span class="reviewer-name">By: [Deleted User]</span>
+                                    @endif
+                                    <span class="review-date">{{ $review->date_ }}</span>
+                                </div>
+                            </div>
+                            <div class="review-body">
+                                <p>{{ $review->content }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
 
 @endsection
-

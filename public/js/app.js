@@ -131,3 +131,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+document.querySelectorAll('.btn-close').forEach(button => {
+    button.addEventListener('click', function () {
+        this.parentElement.style.display = 'none';
+    });
+});

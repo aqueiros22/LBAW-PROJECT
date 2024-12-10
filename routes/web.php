@@ -61,11 +61,11 @@ Route::controller(BidController::class)->group(function () {
 Route::get('/bids/history', [BidHistoryController::class, 'index'])->name('bids.history');
 
 // Reviews
-Route::controller(ReviewController::class)->group(function () {
-    Route::post('/reviews', 'store');
-    Route::put('/reviews/{id}', 'update');
-    Route::delete('/reviews/{id}', 'destroy');
+Route::middleware('auth')->group(function () {
+    Route::get('profile/{id}/review', [ReviewController::class, 'create'])->name('review.create');
+    Route::post('profile/{id}/review', [ReviewController::class, 'store'])->name('review.store');
 });
+
 
 // Notifications
 Route::controller(NotificationController::class)->group(function () {

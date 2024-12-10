@@ -12,9 +12,11 @@ class Review extends Model
 
     protected $table = 'review';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'id_user',
-        'id_auction',
+        'id_reviewer',
         'content',
         'rating',
         'date_',
@@ -25,8 +27,8 @@ class Review extends Model
         return $this->belongsTo(User::class, 'id_user');
     }
 
-    public function auction(): BelongsTo
+    public function reviewer()
     {
-        return $this->belongsTo(Auction::class, 'id_auction');
+        return $this->belongsTo(User::class, 'id_reviewer');
     }
 }

@@ -3,26 +3,45 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Review;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
-    public function store(Request $request)
+    public function create($id)
     {
-        $review = Review::create($request->all());
-        return redirect()->back();
+        $user = User::findOrFail($id);
+
+        if ($user->id === Auth::id()) {
+            return redirect()->route('profile.show', $user->id)
+                             ->with('error', 'You cannot review your own profile.');
+        }
+
+        return view('pages.reviews.create', compact('user'));
     }
 
-    public function update(Request $request, $id)
+    public function store(Request $request, $id)
     {
-        $review = Review::findOrFail($id);
-        $review->update($request->all());
-        return redirect()->back();
-    }
+        $request->validate([
+            'content' => 'required|string|max:500',
+            'rating' => 'required|integer|between:1,5',
+        ]);
 
-    public function destroy($id)
-    {
-        $review = Review::findOrFail($id);
-        $review->delete();
-        return redirect()->back();
+        $user = User::findOrFail($id);
+
+        if ($user->id === Auth::id()) {
+            return redirect()->route('profile.show', $user->id)
+                             ->with('error', 'You cannot review your own profile.');
+        }
+
+        Review::create([
+            'id_user' => $user->id,
+            'id_reviewer' => Auth::id(),
+            'content' => $request->input('content'),
+            'rating' => $request->input('rating'),
+        ]);
+
+        return redirect()->route('profile.show', $user->id)
+                         ->with('success', 'Review submitted successfully.');
     }
 }

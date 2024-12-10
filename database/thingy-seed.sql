@@ -92,11 +92,13 @@ CREATE TABLE favourites (
 CREATE TABLE review (
     id SERIAL PRIMARY KEY,
     id_user INT REFERENCES users(id) ON DELETE CASCADE,
-    id_auction INT REFERENCES auction(id) ON DELETE CASCADE,
+    id_reviewer INT REFERENCES users(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
     rating INT NOT NULL CHECK (rating > 0 AND rating <= 5),
-    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL
+    date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT no_self_review CHECK (id_user <> id_reviewer)
 );
+
 
 CREATE TABLE notification_ (
     id SERIAL PRIMARY KEY,
@@ -361,17 +363,21 @@ INSERT INTO bid (amount, id_user, id_auction, date_) VALUES
 (50.00, 10, 1, CURRENT_TIMESTAMP);
 
 -- Populate review table
-INSERT INTO review (id_user, id_auction, content, rating, date_) VALUES
-(1, 1, 'Great item!', 5, CURRENT_TIMESTAMP),
-(2, 2, 'Fast shipping.', 4, CURRENT_TIMESTAMP),
-(3, 3, 'Good quality.', 3, CURRENT_TIMESTAMP),
-(4, 4, 'Item as described.', 5, CURRENT_TIMESTAMP),
-(5, 5, 'Fast delivery.', 4, CURRENT_TIMESTAMP),
-(6, 6, 'Nice item.', 3, CURRENT_TIMESTAMP),
-(7, 7, 'Good seller.', 5, CURRENT_TIMESTAMP),
-(8, 8, 'Great communication.', 4, CURRENT_TIMESTAMP),
-(9, 9, 'Fast payment.', 3, CURRENT_TIMESTAMP),
-(10, 10, 'Good buyer.', 5, CURRENT_TIMESTAMP);
+INSERT INTO review (id_user,id_reviewer, content, rating, date_) VALUES
+(1,2, 'Great item!', 5, CURRENT_TIMESTAMP),
+(2,1, 'Fast shipping.', 4, CURRENT_TIMESTAMP),
+(3,2, 'Good quality.', 3, CURRENT_TIMESTAMP),
+(4,7, 'Item as described.', 5, CURRENT_TIMESTAMP),
+(5,1, 'Fast delivery.', 4, CURRENT_TIMESTAMP),
+(6,5, 'Nice item.', 3, CURRENT_TIMESTAMP),
+(7,9, 'Good seller.', 5, CURRENT_TIMESTAMP),
+(8,7, 'Great communication.', 4, CURRENT_TIMESTAMP),
+(9,1, 'Fast payment.', 3, CURRENT_TIMESTAMP),
+(10,8, 'Good buyer.', 5, CURRENT_TIMESTAMP);
+
+INSERT INTO review (id_user, content, rating, date_) VALUES
+(10, 'Deleted Test', 5, CURRENT_TIMESTAMP);
+
 
 -- Populate watchlist table
 INSERT INTO watchlist (added_date) VALUES

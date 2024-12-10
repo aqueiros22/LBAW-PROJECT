@@ -11,13 +11,11 @@ class ReportController extends Controller
 
     public function create($id)
     {
-        // Fetch the auction
+
         $auction = Auction::findOrFail($id);
 
-        // Fetch the reports related to this auction
         $reports = Report::where('id_auction', $id)->get();
 
-        // Pass both auction and reports to the view
         return view('pages.reports.create', compact('auction', 'reports'));
     }
 

@@ -58,9 +58,14 @@ class User extends Authenticatable
         return $this->hasMany(Bid::class, 'id_user');
     }
 
-    public function reviews(): HasMany
+    public function reviewsReceived()
     {
         return $this->hasMany(Review::class, 'id_user');
+    }
+
+    public function reviewsWritten()
+    {
+        return $this->hasMany(Review::class, 'id_reviewer');
     }
 
     public function notifications(): HasMany
