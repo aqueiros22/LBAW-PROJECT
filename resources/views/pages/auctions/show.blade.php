@@ -44,6 +44,7 @@
                         </a>
                     </p>
                 </div>
+                <div class= "time">
                 <p id="auction-timer" class="timer"></p>
                 <form id="favourite-form" method="POST" action="{{ route('favourites.toggle', $auction->id) }}" style="display: inline;">
                     @csrf
@@ -53,7 +54,7 @@
                         </span>
                     </button>
                 </form>
-
+                </div>
                 <div id="auction-data" data-enddate="{{ $auction->enddate }}"></div>
 
                 @if ($highestBid)

@@ -96,7 +96,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (favouriteForm) {
         favouriteForm.addEventListener('submit', function(event) {
             event.preventDefault();
-
             const formData = new FormData(favouriteForm);
             const url = favouriteForm.action;
 
@@ -121,12 +120,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         button.classList.remove('favourited');
                         icon.textContent = 'favorite_border';
                     }
-                    
-                    button.offsetHeight; // Trigger reflow
-                    button.reload();
                 }
             })
-            .catch(error => console.error('Error:', error));
+            .catch(error => console.error('Error favouriting auction:', error));
         });
     }
 });

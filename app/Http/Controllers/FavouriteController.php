@@ -19,17 +19,19 @@ class FavouriteController extends Controller
     {
         $user = Auth::user();
         $favourite = Favourite::where('user_id', $user->id)->where('auction_id', $auctionId)->first();
+        $favourited = false;
 
         if ($favourite) {
             $favourite->delete();
-            return redirect()->back()->with('status', 'removed');
         } else {
             Favourite::create([
                 'user_id' => $user->id,
                 'auction_id' => $auctionId,
             ]);
-            return redirect()->back()->with('status', 'added');
+            $favourited = true;
         }
+
+        return response()->json(['success' => true, 'favourited' => $favourited]);
     }
 
 }
