@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
+use App\Models\User; 
+use App\Models\UserAppeal;
 
 class LoginController extends Controller
 {
@@ -29,6 +32,20 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        $user = User::where('email', $request->email)->first();
+
+        if ($user && $user->is_blocked) {
+            $appealExists = UserAppeal::where('id_user', $user->id)->exists();
+
+            // Redirect with an option to submit an appeal
+            return redirect()->route('login')
+                ->with([
+                    'is_blocked' => true,
+                    'appeal_submitted' => $appealExists,
+                    'user_id' => $user->id,
+                ]);
+        }
+
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
 
@@ -38,6 +55,32 @@ class LoginController extends Controller
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    /**
+     * Handle appeal submission.
+     */
+    public function submitAppeal(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'id_user' => ['required', 'exists:users,id'],
+            'content' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $appealExists = UserAppeal::where('id_user', $request->id_user)->exists();
+
+        if ($appealExists) {
+            return redirect()->route('login')->withErrors([
+                'appeal' => 'You have already submitted an appeal.',
+            ]);
+        }
+
+        UserAppeal::create([
+            'id_user' => $request->id_user,
+            'content' => $request->content,
+        ]);
+
+        return redirect()->route('login')->withSuccess('Your appeal has been submitted.');
     }
 
     /**

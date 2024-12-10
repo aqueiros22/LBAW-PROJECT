@@ -18,7 +18,7 @@ DROP TABLE IF EXISTS admin_ CASCADE;
 DROP TABLE IF EXISTS registered_user CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS favourites CASCADE;
-DROP TABLE IF EXISTS favorites CASCADE;
+DROP TABLE IF EXISTS user_appeal CASCADE;
 
 DROP FUNCTION IF EXISTS check_bid_timing CASCADE;
 DROP FUNCTION IF EXISTS close_auction CASCADE;
@@ -47,7 +47,8 @@ CREATE TABLE users (
     google_id VARCHAR,
     remember_token VARCHAR,
     profile_image VARCHAR(255),
-    balance DECIMAL(10, 2) DEFAULT 0
+    balance DECIMAL(10, 2) DEFAULT 0,
+    is_blocked BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE registered_user (
@@ -59,6 +60,12 @@ CREATE TABLE registered_user (
 CREATE TABLE admin_ (
     id_user INT REFERENCES users(id),
     PRIMARY KEY (id_user)
+);
+
+CREATE TABLE user_appeal (
+    id SERIAL PRIMARY KEY,
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content TEXT NOT NULL
 );
 
 CREATE TABLE auction (

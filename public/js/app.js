@@ -112,25 +112,25 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 if (data.success) {
                     const button = favouriteForm.querySelector('button');
-                    const icon = button.querySelector('i');
+                    const icon = button.querySelector('.material-icons');
 
                     if (data.favourited) {
                         button.classList.add('favourited');
-                        icon.classList.remove('fa-heart-o');
-                        icon.classList.add('fa-heart');
+                        icon.textContent = 'favorite';
                     } else {
                         button.classList.remove('favourited');
-                        icon.classList.remove('fa-heart');
-                        icon.classList.add('fa-heart-o');
-                    }                    
-                    icon.offsetWidth; 
+                        icon.textContent = 'favorite_border';
+                    }
+                    
+                    button.offsetHeight; // Trigger reflow
+                    button.reload();
                 }
-                
             })
             .catch(error => console.error('Error:', error));
         });
     }
 });
+
 
 document.querySelectorAll('.btn-close').forEach(button => {
     button.addEventListener('click', function () {

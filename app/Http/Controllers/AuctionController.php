@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Auction;
 use App\Models\Category;
 use App\Models\Item;
+use Illuminate\Support\Facades\DB;
 
 
 class AuctionController extends Controller
@@ -32,10 +33,16 @@ class AuctionController extends Controller
         if ($request->filled('sort_by')) {
             switch ($request->sort_by) {
                 case 'price_asc':
-                    $query->orderBy('reserveprice', 'asc');
+                    $query->leftJoin('bid', 'auction.id', '=', 'bid.id_auction')
+                          ->select('auction.*', DB::raw('COALESCE(MAX(bid.amount), auction.reserveprice) as price'))
+                          ->groupBy('auction.id')
+                          ->orderBy('price', 'asc');
                     break;
                 case 'price_desc':
-                    $query->orderBy('reserveprice', 'desc');
+                    $query->leftJoin('bid', 'auction.id', '=', 'bid.id_auction')
+                          ->select('auction.*', DB::raw('COALESCE(MAX(bid.amount), auction.reserveprice) as price'))
+                          ->groupBy('auction.id')
+                          ->orderBy('price', 'desc');
                     break;
                 case 'enddate_asc':
                     $query->orderBy('enddate', 'asc');

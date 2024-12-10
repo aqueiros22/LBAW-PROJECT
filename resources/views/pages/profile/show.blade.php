@@ -21,6 +21,46 @@
                     <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
                     <a href="{{ route('balance.add') }}" class="btn btn-edit mt-4">Add Credit</a>
                 @endif
+                @if(Auth::user() && Auth::user()->isAdmin())
+                    @if (Auth::id() != $user->id) <!-- Opening the condition -->
+                        @if ($user->is_blocked)
+                            <form method="POST" action="{{ route('user.unblock', $user->id) }}" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-success mt-4">UNBLOCK USER(Admin)</button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('user.block', $user->id) }}" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-danger mt-4">BLOCK USER(Admin)</button>
+                            </form>
+                        @endif
+                        <form method="POST" action="{{ route('user.destroy', $user->id) }}" style="display:inline;" class="mt-4">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger"
+                                    onclick="return confirm('As an admin, are you sure you want to delete this user? This action cannot be undone.')">
+                                DELETE USER(Admin)
+                            </button>
+                        </form>
+                        @if ($user->is_blocked)
+                            <h3 class="my-4">User Appeal</h3>
+                            @if ($user->appeals->isEmpty())
+                                <p>No appeals have been submitted by this user.</p>
+                            @else
+                                <div class="card mt-4">
+                                    <div class="card-body">
+                                        @foreach ($user->appeals as $appeal)
+                                            <div class="appeal">
+                                                <p><strong>Appeal Content:</strong> {{ $appeal->content }}</p>
+                                                <hr>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+                    @endif <!-- Closing the condition -->
+                @endif
             </div>
         </div>
 
@@ -93,4 +133,17 @@
                 </div>
             @endif
 
+    </div>
+    <div class="profile">
+        <h3>Profile</h3>
+        <h4>&#64;{{ $user->username }}</h4>
+        <img src="{{ $user->getProfileImage() }}">
+    </div>
+    <form method="POST" action="/file/upload" enctype="multipart/form-data">
+        @csrf
+        <input name="file" type="file" required>
+        <input name="id" type="number" value="{{ $user->id }}" hidden>
+        <input name="type" type="text" value="profile" hidden>
+        <button type="submit">Submit</button>
+    </form>
 @endsection

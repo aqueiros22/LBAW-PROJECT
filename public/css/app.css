@@ -471,11 +471,11 @@ h1 {
 
 .btn-favourite.favourited {
   color: #fff;
-  background-color: #ff0000;
+  background-color: #ffffff;
 }
 
 .btn-favourite.favourited .material-icons {
-  color: #fff;
+  color: #ff0000;
 }
 
 .balance {
@@ -542,33 +542,6 @@ h1 {
   align-items: stretch;
 }
 
-
-.heart {
-  margin: 200px;
-  background-color: red;
-  height: 200px;
-  transform: rotate(-45deg);
-  width: 200px;
-  position: relative;
-}
-
-.heart:before,
-.heart:after {
-  content: "";
-  background-color: red;
-  border-radius: 50%;
-  height: 200px;
-  position: absolute;
-  width: 200px;
-}
-
-.heart:before {
-  top: -100px;
-}
-
-.heart:after {
-  left: 100px;
-}
 
 .footer {
   background-color: #6c63ff;
@@ -698,3 +671,10 @@ h1 {
 }
 
 
+.btn-favourite:hover {
+  background-color: rgba(255, 0, 0, 0.1); /* Leve fundo vermelho ao passar o mouse */
+}
+
+.btn-favourite.favourited:hover {
+  background-color: rgba(255, 0, 0, 0.1); /* Leve fundo vermelho ao passar o mouse */
+}
