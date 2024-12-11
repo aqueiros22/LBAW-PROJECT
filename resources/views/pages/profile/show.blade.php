@@ -9,7 +9,7 @@
             <div class="card-body">
                 <div class="profile-image">
                     @if ($user->profile_image)
-                    <img src="{{ asset($user->profile_image) }}" alt="Profile Image" class="img-fluid rounded-circle">
+                    <img src="{{ asset($user->profile_image) }}" alt="Profile Image" class="img-fluid">
                     @else
                         <img src="https://tm.ibxk.com.br/2017/06/22/22100428046161.jpg?ims=750x" alt="Placeholder Image" class="img-fluid rounded-circle">
                     @endif
@@ -134,18 +134,4 @@
             @endif
 
     </div>
-    <form id="upload-form" method="POST" action="/file/upload" enctype="multipart/form-data">
-        @csrf
-        <input id="file-input" name="file" type="file" accept="image/*" required>
-        <input name="id" type="number" value="{{ $user->id }}" hidden>
-        <input name="type" type="text" value="profile" hidden>
-        <button id="upload-button" type="submit" disabled>Submit</button>
-    </form>
-
-    <!-- Área para exibir a imagem selecionada -->
-    <div id="crop-container" style="display: none;">
-        <img id="selected-image" style="max-width: 100%; display: block;">
-        <button id="crop-button" type="button">Cortar</button>
-    </div>
-
 @endsection

@@ -222,13 +222,19 @@ h1 {
   color: #333;
   font-weight: bold;
 }
-
+.img-fluid{
+  height: 300px;
+  width: 300px;
+}
 .card-content p:not(.subtitle) {
   color: #555;
 }
-
+.btn-primary{
+  margin-top: 10px;
+}
 .button {
   display: inline-block;
+  margin-top: 10px;
   padding: 0.7em 1.4em;
   font-size: 1rem;
   text-transform: uppercase;
@@ -402,28 +408,10 @@ h1 {
   border-radius: 5px;
 }
 
-/* Hide the default file input */
+
 .form-group-img input[type="file"] {
   display: none;
 }
-
-/* Style for the custom file upload button */
-.custom-file-upload {
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
-  font-weight: bold;
-  color: #fff;
-  background-color: #6c63ff;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.custom-file-upload:hover {
-  background-color: #5b53ff;
-}
-
 
 .file-name {
   margin-top: 0.5rem;
@@ -624,12 +612,12 @@ h1 {
 .review-card {
   background-color: #f9f9f9;
   border: 1px solid #ddd;
-  border-radius: 10px; /* Slightly more rounded corners */
-  padding: 2rem; /* Increase padding for more spacious look */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Enhance shadow for better emphasis */
-  max-width: 600px; /* Set a larger width for reviews */
-  width: 100%; /* Ensure cards are responsive */
-  text-align: center; /* Center the content inside the card */
+  border-radius: 10px;
+  padding: 2rem; 
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); 
+  max-width: 600px; 
+  width: 100%; 
+  text-align: center;
 }
 
 .review-card:hover {
@@ -674,11 +662,67 @@ h1 {
   line-height: 1.5;
 }
 
-
-.btn-favourite:hover {
-  background-color: rgba(255, 0, 0, 0.1); /* Leve fundo vermelho ao passar o mouse */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
 }
 
-.btn-favourite.favourited:hover {
-  background-color: rgba(255, 0, 0, 0.1); /* Leve fundo vermelho ao passar o mouse */
+.modal-content {
+  background-color: #fff;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+  max-width: 500px;
+  border-radius: 5px;
 }
+
+.modal-header, .modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header .close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.custom-file-upload {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #fff;
+    background-color: #6c63ff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+
+input[type="file"] {
+  display: none;
+}
+
+.file-name {
+  display: block;
+  margin-top: 0.5rem;
+  color: #6c757d;
+}
+
+.custom-file-upload:hover {
+  background-color: #5b53ff;
+}
+

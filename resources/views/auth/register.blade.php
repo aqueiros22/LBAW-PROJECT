@@ -17,7 +17,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('register') }}">
+                <form id=profile-form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
                     @csrf
                     <div class="form-group">
                         <label for="name">Name</label>
@@ -35,8 +35,33 @@
                         <label for="password_confirmation">Confirm Password</label>
                         <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required>
                     </div>
+                    <div class="form-group">
+                        <label for="file-input">Profile Image</label>
+                        <label for="file-input" class="custom-file-upload">
+                            Choose File
+                        </label>
+                        <input id="file-input" name="file" type="file" accept="image/*">
+                        <input name="type" type="text" value="profile" hidden>
+                        <span class="file-name">No file selected</span>
+                    </div>
                     <button type="submit" class="btn btn-primary">Register</button>
                 </form>
+            </div>
+        </div>
+    </div>
+    </div>
+    <div id="crop-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Crop Image</h5>
+                <button type="button" class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="crop-image" style="max-width: 100%;">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" id="crop-confirm-button">Crop</button>
             </div>
         </div>
     </div>

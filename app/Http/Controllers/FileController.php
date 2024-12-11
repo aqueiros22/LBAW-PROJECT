@@ -52,12 +52,11 @@ class FileController extends Controller
         // Not found: returns default asset
         return self::defaultAsset($type);
     }
-    function upload(Request $request) {
+    static function upload(Request $request) {
 
         // Parameters
         $file = $request->file('file');
         $type = $request->type;
-        $id = $request->id;
         $extension = $file->getClientOriginalExtension();
     
         // Hashing
@@ -65,11 +64,8 @@ class FileController extends Controller
     
         // Save in correct folder and disk
         $request->file->storeAs($type, $fileName, self::$diskName);
-        $user = User::find($id);
-        $user->profile_image = 'profile/' . $fileName; // Save the relative path
-        $user->save();
-        
-        return redirect()->back();
+        $path = 'profile/' . $fileName; 
+        return $path;
     }
     
 

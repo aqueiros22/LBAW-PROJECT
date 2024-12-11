@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Http\Controllers\FileController;
 
 class ProfileController extends Controller
 {
@@ -37,15 +38,16 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'profile_image' => 'nullable|url',
+            'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
         $user->name = $request->name;
         $user->email = $request->email;
 
-        if ($request->profile_image) {
-            $user->profile_image = $request->profile_image;
+        if ($request->hasFile('file')) {
+            $filePath = FileController::upload($request);
+            $user->profile_image = $filePath;
         }
 
         if ($request->password) {

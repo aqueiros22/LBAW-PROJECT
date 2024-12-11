@@ -133,53 +133,101 @@ document.querySelectorAll('.btn-close').forEach(button => {
         this.parentElement.style.display = 'none';
     });
 });
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('file-input');
-    const selectedImage = document.getElementById('selected-image');
-    const cropContainer = document.getElementById('crop-container');
-    const cropButton = document.getElementById('crop-button');
-    const uploadButton = document.getElementById('upload-button');
+    const fileNameSpan = document.querySelector('.file-name');
+
+    fileInput.addEventListener('change', function(event) {
+        const fileName = event.target.files[0] ? event.target.files[0].name : 'No file selected';
+        fileNameSpan.textContent = fileName;
+    });
+
+    const cropModal = document.getElementById('crop-modal');
+    const cropImage = document.getElementById('crop-image');
+    const cropConfirmButton = document.getElementById('crop-confirm-button');
+    const profileForm = document.getElementById('profile-form');
+
     let cropper;
 
-    // Exibir a imagem selecionada e inicializar o Cropper.js
-    fileInput.addEventListener('change', function (event) {
+    fileInput.addEventListener('change', function(event) {
         const file = event.target.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onload = function (e) {
-                selectedImage.src = e.target.result;
-                cropContainer.style.display = 'block';
-
-                // Inicializar o Cropper.js
+            reader.onload = function(e) {
+                cropImage.src = e.target.result;
+                openModal();
                 if (cropper) {
                     cropper.destroy();
                 }
-                cropper = new Cropper(selectedImage, {
-                    aspectRatio: 1, // Ajuste a proporção desejada
+                cropper = new Cropper(cropImage, {
+                    aspectRatio: 1,
                     viewMode: 1,
+                    autoCropArea: 1,
+                    movable: false,
+                    zoomable: false,
+                    rotatable: false,
+                    scalable: false,
                 });
             };
             reader.readAsDataURL(file);
         }
     });
 
-    // Cortar a imagem e preparar o envio
-    cropButton.addEventListener('click', function () {
+    cropConfirmButton.addEventListener('click', function() {
+        const canvas = cropper.getCroppedCanvas({
+            width: 300,
+            height: 300,
+        });
+        canvas.toBlob(function(blob) {
+            const url = URL.createObjectURL(blob);
+            const newFile = new File([blob], 'profile.png', { type: 'image/png' });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(newFile);
+            fileInput.files = dataTransfer.files;
+            closeModal();
+        });
+    });
+
+    profileForm.addEventListener('submit', function(event) {
         if (cropper) {
-            const croppedCanvas = cropper.getCroppedCanvas();
-            const croppedImage = croppedCanvas.toDataURL('image/png');
-
-            // Criar um Blob para envio
-            croppedCanvas.toBlob(function (blob) {
-                // Substituir o arquivo no formulário
-                const dataTransfer = new DataTransfer();
-                const file = new File([blob], 'cropped-image.png', { type: 'image/png' });
-                dataTransfer.items.add(file);
-                fileInput.files = dataTransfer.files;
-
-                // Habilitar o botão de envio
-                uploadButton.disabled = false;
+            event.preventDefault();
+            const canvas = cropper.getCroppedCanvas({
+                width: 300,
+                height: 300,
+            });
+            canvas.toBlob(function(blob) {
+                const formData = new FormData(profileForm);
+                formData.append('file', blob, 'profile.png');
+                fetch(profileForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        profileForm.submit();
+                    } else {
+                        console.error('Error uploading image:', data.error);
+                    }
+                })
+                .catch(error => console.error('Error uploading image:', error));
             });
         }
     });
+
+    function openModal() {
+        cropModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        cropModal.style.display = 'none';
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+    }
 });
