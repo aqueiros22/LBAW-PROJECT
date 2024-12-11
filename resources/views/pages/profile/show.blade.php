@@ -9,7 +9,7 @@
             <div class="card-body">
                 <div class="profile-image">
                     @if ($user->profile_image)
-                        <img src="{{ $user->profile_image }}" alt="Profile Image" class="img-fluid rounded-circle">
+                    <img src="{{ asset($user->profile_image) }}" alt="Profile Image" class="img-fluid rounded-circle">
                     @else
                         <img src="https://tm.ibxk.com.br/2017/06/22/22100428046161.jpg?ims=750x" alt="Placeholder Image" class="img-fluid rounded-circle">
                     @endif

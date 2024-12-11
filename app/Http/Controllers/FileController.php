@@ -22,20 +22,19 @@ class FileController extends Controller
         return asset($type . 'storage/' . self::$default);
     }
     
-    private static function getFileName (String $type, int $id) {
-            
+    private static function getFileName(String $type, int $id) {
         $fileName = null;
-        switch($type) {
+        switch ($type) {
             case 'profile':
                 $fileName = User::find($id)->profile_image;
                 break;
             case 'post':
-                // other models
+                // Add logic for other models
                 break;
-            }
-    
+        }
         return $fileName;
     }
+    
     
     static function get(String $type, int $userId) {
     
@@ -47,7 +46,7 @@ class FileController extends Controller
         // Validation: file exists
         $fileName = self::getFileName($type, $userId);
         if ($fileName) {
-            return asset($type . 'storage/' . $fileName);
+            return asset('profile/' . $fileName);
         }
     
         // Not found: returns default asset
@@ -67,7 +66,7 @@ class FileController extends Controller
         // Save in correct folder and disk
         $request->file->storeAs($type, $fileName, self::$diskName);
         $user = User::find($id);
-        $user->profile_image = $type . '/' . $fileName;
+        $user->profile_image = 'profile/' . $fileName; // Save the relative path
         $user->save();
         
         return redirect()->back();
