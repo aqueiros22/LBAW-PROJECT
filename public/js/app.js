@@ -133,3 +133,53 @@ document.querySelectorAll('.btn-close').forEach(button => {
         this.parentElement.style.display = 'none';
     });
 });
+document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('file-input');
+    const selectedImage = document.getElementById('selected-image');
+    const cropContainer = document.getElementById('crop-container');
+    const cropButton = document.getElementById('crop-button');
+    const uploadButton = document.getElementById('upload-button');
+    let cropper;
+
+    // Exibir a imagem selecionada e inicializar o Cropper.js
+    fileInput.addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                selectedImage.src = e.target.result;
+                cropContainer.style.display = 'block';
+
+                // Inicializar o Cropper.js
+                if (cropper) {
+                    cropper.destroy();
+                }
+                cropper = new Cropper(selectedImage, {
+                    aspectRatio: 1, // Ajuste a proporção desejada
+                    viewMode: 1,
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Cortar a imagem e preparar o envio
+    cropButton.addEventListener('click', function () {
+        if (cropper) {
+            const croppedCanvas = cropper.getCroppedCanvas();
+            const croppedImage = croppedCanvas.toDataURL('image/png');
+
+            // Criar um Blob para envio
+            croppedCanvas.toBlob(function (blob) {
+                // Substituir o arquivo no formulário
+                const dataTransfer = new DataTransfer();
+                const file = new File([blob], 'cropped-image.png', { type: 'image/png' });
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+
+                // Habilitar o botão de envio
+                uploadButton.disabled = false;
+            });
+        }
+    });
+});
