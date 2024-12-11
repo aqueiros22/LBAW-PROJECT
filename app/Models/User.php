@@ -106,9 +106,7 @@ class User extends Authenticatable
     public function getProfileImage() {
         if ($this->profile_image) {
             return asset('public/profile' . $this->profile_image);
-        } else {
-            return asset('public/profile/l6AhRFVwZLMatJKLycOmWqEVjmdFRWg4mi1XOPLI.png'); // Path to a default image
-        }
+        } 
     }
     
     public function favourites(): HasMany

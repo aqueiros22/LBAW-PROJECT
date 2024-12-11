@@ -7,7 +7,7 @@ use App\Models\Auction;
 use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Support\Facades\DB;
-
+use App\Http\Controllers\FileController; 
 
 class AuctionController extends Controller
 {
@@ -95,7 +95,7 @@ class AuctionController extends Controller
             'category_id' => 'required|exists:category,id',
             'startdate' => 'required|date',
             'enddate' => 'required|date|after:startdate',
-            'auction_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         $auction = new Auction();
@@ -108,8 +108,8 @@ class AuctionController extends Controller
         $auction->enddate = $request->enddate;
         $auction->id_user = auth()->id();
 
-        if ($request->hasFile('auction_image')) {
-            $path = $request->file('auction_image')->store('auction_images', 'public');
+        if ($request->hasFile('file')) {
+            $path = FileController::uploadauction($request);
             $auction->auction_image = $path;
         }
 
@@ -169,7 +169,7 @@ class AuctionController extends Controller
             'category_id' => 'required|exists:category,id',
             'startdate' => 'required|date',
             'enddate' => 'required|date|after:startdate',
-            'auction_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
     
         $auction->title = $request->title;
@@ -178,8 +178,8 @@ class AuctionController extends Controller
         $auction->startdate = $request->startdate;
         $auction->enddate = $request->enddate;
     
-        if ($request->hasFile('auction_image')) {
-            $path = $request->file('auction_image')->store('auction_images', 'public');
+        if ($request->hasFile('file')) {
+            $path = FileController::uploadauction($request);
             $auction->auction_image = $path;
         }
     

@@ -5,7 +5,7 @@
 @section('content')
     <div class="container">
         <h1 class="my-4">Edit Auction</h1>
-        <form action="{{ route('auction.update', $auction->id) }}" method="POST" enctype="multipart/form-data">
+        <form id=profile-form action="{{ route('auction.update', $auction->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -50,33 +50,33 @@
                        value="{{ old('enddate', $auction->enddate->format('Y-m-d\TH:i')) }}" required>
             </div>
 
-            <div class="form-group-img">
-                <label for="auction_image">Auction Image</label>
-                <label for="auction_image" class="custom-file-upload">
-                    Choose File
-                </label>
-                <input type="file" name="auction_image" id="auction_image" class="form-control-file">
-                <span class="file-name">No file selected</span>
-                @if($auction->auction_image)
-                    <img src="{{ asset('storage/' . $auction->auction_image) }}" alt="Auction Image" class="img-thumbnail mt-2" width="200">
-                @endif
+            <div class="form-group">
+                        <label for="file-input">Auction Image</label>
+                        <label for="file-input" class="custom-file-upload">
+                            Choose File
+                        </label>
+                        <input id="file-input" name="file" type="file" accept="image/*">
+                        <input name="type" type="text" value="profile" hidden>
+                        <span class="file-name">No file selected</span>
             </div>
             <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
         </form>
         <a href="{{ route('auctions.index') }}" class="btn btn-edit mt-4">Cancel</a>
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const fileInput = document.getElementById('auction_image');
-            const fileNameDisplay = document.querySelector('.file-name');
-
-            fileInput.addEventListener('change', function() {
-                if (fileInput.files.length > 0) {
-                    fileNameDisplay.textContent = fileInput.files[0].name;
-                } else {
-                    fileNameDisplay.textContent = 'No file selected';
-                }
-            });
-        });
-    </script>
+   </div>
+   <div id="crop-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Crop Image</h5>
+                <button type="button" class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="crop-image" style="max-width: 100%;">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" id="crop-confirm-button">Crop</button>
+            </div>
+        </div>
+    </div>
 @endsection

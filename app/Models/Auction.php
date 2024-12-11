@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Http\Controllers\FileController;
 
 class Auction extends Model
 {
@@ -66,6 +67,11 @@ class Auction extends Model
     public function favourites(): HasMany
     {
         return $this->hasMany(Favourite::class);
+    }
+    public function getAuctionImage() {
+        if ($this->auction_image) {
+            return asset('public/auction' . $this->auction_image);
+        } 
     }
 
 }
