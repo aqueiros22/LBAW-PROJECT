@@ -8,7 +8,7 @@ use App\Models\Auction;
 use Illuminate\Support\Facades\Auth;
 
 class BidController extends Controller
-{
+{   
     public function store(Request $request)
     {
         $request->validate([
@@ -19,11 +19,6 @@ class BidController extends Controller
         $auction = Auction::findOrFail($request->id_auction);
         $user = Auth::user();
         $bidAmount = $request->amount;
-
-        // Check if the auction is still active
-        if ($auction->end_time < now()) {
-            return redirect()->back()->withErrors('The auction has already ended.');
-        }
 
         // Verify if the user has sufficient balance
         if ($user->balance < $bidAmount) {
@@ -49,10 +44,10 @@ class BidController extends Controller
         }
 
         // Increment the auction time if the bid is placed in the last 15 minutes
-        $timeRemaining = $auction->end_time->diffInMinutes(now());
+        $timeRemaining = $auction->enddate->diffInMinutes(now());
         if ($timeRemaining <= 15) {
-            $auction->end_time = $auction->end_time->addMinutes(30);
-            $auction->save();
+        $auction->enddate = $auction->enddate->addMinutes(30);
+        $auction->save();
         }
 
         // Create a new bid
@@ -70,11 +65,10 @@ class BidController extends Controller
         return redirect()->back()->with('success', 'Bid placed successfully.');
     }
 
-
     public function destroy($id)
     {
         $bid = Bid::findOrFail($id);
         $bid->delete();
         return redirect()->back();
     }
-} 
+}
