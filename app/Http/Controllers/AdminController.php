@@ -6,9 +6,13 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('is_admin');
+    }
+
     public function blockUser($id)
     {
-        // Ensure the admin has permission (add middleware as needed)
         $user = User::find($id);
         if ($user) {
             $user->is_blocked = true;
@@ -20,7 +24,6 @@ class AdminController extends Controller
 
     public function unblockUser($id)
     {
-        // Ensure the admin has permission (add middleware as needed)
         $user = User::find($id);
         if ($user) {
             $user->is_blocked = false;
@@ -29,5 +32,16 @@ class AdminController extends Controller
         }
 
         return back()->with('status', 'User has been unblocked');
+    }
+    public function index()
+    {
+        $users = User::orderByDesc('is_blocked') // Blocked users come first
+                      ->orderBy('id')  // Then order by ID
+                      ->get();
+
+        foreach ($users as $user) {
+            $user->average_review = $user->reviewsReceived->avg('rating'); // Calculate average rating
+        }
+        return view('admin.users.index', compact('users'));
     }
 }

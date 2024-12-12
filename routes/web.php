@@ -145,6 +145,9 @@ Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auc
 Route::delete('/user/{id}', [UserController::class, 'destroy'])->middleware('is_admin')->name('user.destroy');
 Route::post('/user/{id}/block', [AdminController::class, 'blockUser'])->name('user.block');
 Route::post('/user/{id}/unblock', [AdminController::class, 'unblockUser'])->name('user.unblock');
+Route::middleware(['auth', 'is_admin'])->group(function () {
+    Route::get('/admin/users', [AdminController::class, 'index'])->name('admin.users.index');
+});
 
 
 Route::controller(GoogleController::class)->group(function () {
