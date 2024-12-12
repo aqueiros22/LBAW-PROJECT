@@ -20,6 +20,14 @@
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                     <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
                     <a href="{{ route('balance.add') }}" class="btn btn-edit mt-4">Add Credit</a>
+                    <form method="POST" action="{{ route('user.destroy', $user->id) }}" style="display:inline;" class="mt-4">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to delete your account? This action cannot be undone.')">
+                            Delete My Account
+                        </button>
+                    </form>
                 @endif
                 @if(Auth::user() && Auth::user()->isAdmin())
                     @if (Auth::id() != $user->id) <!-- Opening the condition -->

@@ -127,6 +127,8 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
+Route::delete('/user/{id}', [UserController::class, 'destroy'])->name('user.destroy');
+
 use App\Models\Auction;
 
 Route::get('/test-db', function () {
@@ -142,7 +144,9 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 });
 
 Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
-Route::delete('/user/{id}', [UserController::class, 'destroy'])->middleware('is_admin')->name('user.destroy');
+Route::delete('/admin/user/{id}', [UserController::class, 'destroy'])
+    ->name('admin.user.destroy')
+    ->middleware(['auth', 'is_admin']);
 Route::post('/user/{id}/block', [AdminController::class, 'blockUser'])->name('user.block');
 Route::post('/user/{id}/unblock', [AdminController::class, 'unblockUser'])->name('user.unblock');
 

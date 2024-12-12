@@ -9,18 +9,31 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    // Other methods...
 
     public function destroy($id)
-    {
-        // Find the user
-        $user = User::findOrFail($id);
+{
+    $user = User::findOrFail($id);
 
-        DB::table('registered_user')->where('id_user', $id)->delete();
-        // Delete the user
-        $user->delete();
-
-        // Redirect back with a success message
-        return redirect()->route('auctions.index')->with('success', 'User deleted successfully.');
+    // Check if the current user is the owner of the account or an admin
+    if (auth()->id() !== $user->id && !auth()->user()->isAdmin()) {
+        abort(403, 'Unauthorized action.');
     }
+
+    // Log out the user if they are deleting their own account
+    if (auth()->id() === $user->id) {
+        auth()->logout();
+    }
+
+    // Remove related data and delete the user
+    DB::table('registered_user')->where('id_user', $id)->delete();
+    $user->delete();
+
+    // Redirect to appropriate page
+    if (auth()->id() === $id) {
+        return redirect()->route('login')->with('success', 'Your account has been deleted.');
+    }
+
+    return redirect()->route('auctions.index')->with('success', 'User deleted successfully.');
+}
+
 }
