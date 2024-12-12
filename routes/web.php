@@ -148,7 +148,14 @@ Route::post('/user/{id}/unblock', [AdminController::class, 'unblockUser'])->name
 Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::get('/admin/users', [AdminController::class, 'index'])->name('admin.users.index');
 });
-
+Route::middleware(['auth', 'is_admin'])->group(function () {
+    Route::get('/admin/users', [AdminController::class, 'index'])->name('admin.users.index');
+});
+Route::middleware(['auth', 'is_admin'])->group(function () {
+    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+});
+Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');

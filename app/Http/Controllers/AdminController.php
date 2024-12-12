@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\User;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class AdminController extends Controller
@@ -35,6 +36,7 @@ class AdminController extends Controller
     }
     public function index()
     {
+        $categories = Category::all();
         $users = User::orderByDesc('is_blocked') // Blocked users come first
                       ->orderBy('id')  // Then order by ID
                       ->get();
@@ -42,6 +44,6 @@ class AdminController extends Controller
         foreach ($users as $user) {
             $user->average_review = $user->reviewsReceived->avg('rating'); // Calculate average rating
         }
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', compact('categories', 'users'));
     }
 }

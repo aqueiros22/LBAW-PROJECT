@@ -1,56 +1,105 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container">
-        <h2>Admin Panel</h2>
+<div class="container">
+    <!-- Main Header -->
+    <h1 class="mb-4">Admin Panel</h1>
 
-        <table class="table">
-            <thead>
+    <!-- Manage Categories Section -->
+    <h2>Manage Categories</h2>
+    <!-- Add Category Form -->
+    <form action="{{ route('categories.store') }}" method="POST">
+        @csrf
+        <div class="form-group">
+            <label for="category">Category Name:</label>
+            <input type="text" name="category" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="description_">Description:</label>
+            <textarea name="description_" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Category</button>
+    </form>
+
+    <!-- Category List -->
+    <table class="table mt-4">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Category Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($categories as $category)
                 <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Balance</th>
-                    <th>Status</th> 
-                    <th>Reviews</th>
-                    <th>Profile</th> 
+                    <td>{{ $category->id }}</td>
+                    <td>{{ $category->category }}</td>
+                    <td>{{ $category->description_ }}</td>
+                    <td>
+                        <!-- Delete Category -->
+                        <form action="{{ route('categories.destroy', $category->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach($users as $user)
-                    <tr>
-                        <td>{{ $user->id }}</td>
-                        <td>{{ $user->name }}</td>
-                        <td>{{ $user->email }}</td>
-                        <td>${{ number_format($user->balance, 2) }}</td>
-                        <td>
-                            @if($user->is_blocked)
-                                <span class="text-danger">Blocked</span> 
-                            @else
-                                <span class="text-success">Active</span> 
-                            @endif
-                        </td>
-                        <td>
-                        @if ($user->reviewsReceived->isEmpty())
-                                <span>No reviews yet.</span>
-                            @else
-                                @php
-                                    $filledStars = floor($user->average_review);  // Full stars
-                                    $emptyStars = 5 - $filledStars; // Empty stars
-                                @endphp
+            @endforeach
+        </tbody>
+    </table>
 
-                                <span class="rating-stars">
-                                    {{ str_repeat('★', $filledStars) }}  
-                                    {{ str_repeat('☆', $emptyStars) }}
-                                </span>
-                            @endif
-                        </td>
-                        <td>
-                            <a href="{{ route('profile.show', ['id' => $user->id]) }}" class="button">View Profile</a>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+    <!-- Manage Users Section -->
+    <h2 class="mt-5">Manage Users</h2>
+    <!-- Users Table -->
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Balance</th>
+                <th>Status</th> 
+                <th>Reviews</th>
+                <th>Profile</th> 
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($users as $user)
+                <tr>
+                    <td>{{ $user->id }}</td>
+                    <td>{{ $user->name }}</td>
+                    <td>{{ $user->email }}</td>
+                    <td>${{ number_format($user->balance, 2) }}</td>
+                    <td>
+                        @if($user->is_blocked)
+                            <span class="text-danger">Blocked</span> 
+                        @else
+                            <span class="text-success">Active</span> 
+                        @endif
+                    </td>
+                    <td>
+                        @if ($user->reviewsReceived->isEmpty())
+                            <span>No reviews yet.</span>
+                        @else
+                            @php
+                                $filledStars = floor($user->average_review);  // Full stars
+                                $emptyStars = 5 - $filledStars; // Empty stars
+                            @endphp
+
+                            <span class="rating-stars">
+                                {{ str_repeat('★', $filledStars) }}  
+                                {{ str_repeat('☆', $emptyStars) }}
+                            </span>
+                        @endif
+                    </td>
+                    <td>
+                        <a href="{{ route('profile.show', ['id' => $user->id]) }}" class="button">View Profile</a>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 @endsection

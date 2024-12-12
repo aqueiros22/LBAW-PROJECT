@@ -16,6 +16,7 @@ class Category extends Model
         'category',
         'description_',
     ];
+    public $timestamps = false;
 
     public function items(): HasMany
     {
