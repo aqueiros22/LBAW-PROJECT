@@ -70,6 +70,19 @@
                 @endif
             </div>
         </div>
+        @if (Auth::check() && (auth()->id() === $auction->user->id || Auth::user()->isAdmin()))
+            @if (!$auction->suspend_)
+                <form action="{{ route('auction.pause', $auction->id) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-warning mt-4">Pause Auction</button>
+                </form>
+            @else
+                <form action="{{ route('auction.resume', $auction->id) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-success mt-4">Resume Auction</button>
+                </form>
+            @endif
+        @endif
         @if(Auth::guest())
                 <p>Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
             @else
@@ -110,19 +123,6 @@
                         </button>
                     </form>
                 @endif
-        @endif
-    @endif
-    @if (Auth::check() && (auth()->id() === $auction->user->id || Auth::user()->isAdmin()))
-        @if (!$auction->suspend_)
-            <form action="{{ route('auction.pause', $auction->id) }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-warning mt-4">Pause Auction</button>
-            </form>
-        @else
-            <form action="{{ route('auction.resume', $auction->id) }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-success mt-4">Resume Auction</button>
-            </form>
         @endif
     @endif
 
