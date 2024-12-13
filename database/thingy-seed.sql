@@ -78,7 +78,8 @@ CREATE TABLE auction (
     startdate TIMESTAMP NOT NULL,
     enddate TIMESTAMP NOT NULL CHECK (enddate > startdate),
     id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    auction_image VARCHAR(255)
+    auction_image VARCHAR(255),
+    pause_start TIMESTAMP NULL DEFAULT NULL
 );
 
 CREATE TABLE bid (
@@ -301,7 +302,7 @@ BEGIN TRANSACTION;
 -- Consultas de leitura
 SELECT COUNT(*) AS active_auctions
 FROM auction
-WHERE CURRENT_TIMESTAMP BETWEEN startdate AND enddate AND status_ = 'Active';
+WHERE CURRENT_TIMESTAMP BETWEEN startdate AND enddate AND status_ = 'active';
 
 SELECT auction.id, auction.title, auction.startdate, auction.enddate,
        MAX(bid.amount) AS highest_bid
@@ -344,16 +345,16 @@ INSERT INTO registered_user (id_user, user_reviewed) VALUES
 
 -- Populate auction table
 INSERT INTO auction (title, reserveprice, description_, status_, startdate, enddate, id_user) VALUES
-('Antique Vase', 50.00, 'A beautiful antique vase.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days',5),
-('Vintage Car', 5000.00, 'A classic vintage car.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days',2),
-('Painting', 200.00, 'A stunning painting.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days',3),
-('Laptop', 800.00, 'A high-end laptop.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days',4),
-('Smartphone', 300.00, 'A latest model smartphone.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '3 days',5),
-('Watch', 150.00, 'A luxury watch.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '8 days',6),
-('Bicycle', 250.00, 'A mountain bike.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '6 days',7),
-('Guitar', 400.00, 'An electric guitar.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days',8),
-('Camera', 500.00, 'A DSLR camera.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
-('Book', 20.00, 'A rare book.', 'Active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10);
+('Antique Vase', 50.00, 'A beautiful antique vase.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days',5),
+('Vintage Car', 5000.00, 'A classic vintage car.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '14 days',2),
+('Painting', 200.00, 'A stunning painting.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '10 days',3),
+('Laptop', 800.00, 'A high-end laptop.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '5 days',4),
+('Smartphone', 300.00, 'A latest model smartphone.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '3 days',5),
+('Watch', 150.00, 'A luxury watch.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '8 days',6),
+('Bicycle', 250.00, 'A mountain bike.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '6 days',7),
+('Guitar', 400.00, 'An electric guitar.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days',8),
+('Camera', 500.00, 'A DSLR camera.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
+('Book', 20.00, 'A rare book.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10);
 
 
 -- Populate bid table

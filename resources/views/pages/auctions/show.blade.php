@@ -111,7 +111,18 @@
                     </form>
                 @endif
         @endif
-            @endif
+        @if (!$auction->suspend_)
+            <form action="{{ route('auction.pause', $auction->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-warning mt-4">Pause Auction</button>
+            </form>
+        @else
+            <form action="{{ route('auction.resume', $auction->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-success mt-4">Resume Auction</button>
+            </form>
+        @endif
+    @endif
         
 
            

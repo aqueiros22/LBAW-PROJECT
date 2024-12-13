@@ -1,36 +1,3 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const auctionData = document.getElementById('auction-data');
-    const auctionEndDate = new Date(auctionData.getAttribute('data-enddate'));
-
-    function updateTimer() {
-        const now = new Date();
-        const timeDifference = auctionEndDate - now;
-
-        const timerElement = document.getElementById('auction-timer');
-
-        if (timeDifference <= 0) {
-            timerElement.innerHTML = 'Auction Ended';
-            timerElement.classList.add('ended');  // Add 'ended' class when auction ends
-            clearInterval(timerInterval); // Stop the timer once it's over
-        } else {
-            const hours = Math.floor(timeDifference / (1000 * 60 * 60));
-            const minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
-
-            timerElement.innerHTML = `${hours}h ${minutes}m ${seconds}s`;
-
-            // Add a warning class if there are less than 5 minutes remaining
-            if (timeDifference <= 5 * 60 * 1000) {
-                timerElement.classList.add('warning');
-            } else {
-                timerElement.classList.remove('warning');
-            }
-        }
-    }
-
-    // Update timer every second
-    const timerInterval = setInterval(updateTimer, 1000);
-});
 
 document.addEventListener('DOMContentLoaded', function() {
   const searchInput = document.getElementById('search');
@@ -231,3 +198,74 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    const timerElement = document.getElementById('auction-timer');
+    const auctionData = document.getElementById('auction-data');
+
+    if (timerElement && auctionData) {
+        let endDate = new Date(auctionData.dataset.enddate);
+        let suspend = auctionData.dataset.suspend === 'true';
+        let interval;
+        let remainingTime = endDate - new Date(); // Track remaining time when paused
+
+        const updateTimer = () => {
+            if (suspend) {
+                timerElement.textContent = 'Auction is paused.';
+                if (interval) {
+                    clearInterval(interval); // Stop the interval when paused
+                    interval = null;
+                }
+                return;
+            }
+
+            const now = new Date();
+            const remaining = endDate - now;
+
+            if (remaining <= 0) {
+                timerElement.textContent = 'Auction has ended.';
+                clearInterval(interval);
+                return;
+            }
+
+            const hours = Math.floor((remaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+
+            timerElement.textContent = `${hours}h ${minutes}m ${seconds}s`;
+        };
+
+        const startTimer = () => {
+            if (!interval) {
+                interval = setInterval(updateTimer, 1000);
+            }
+        };
+
+        const observeChanges = new MutationObserver(() => {
+            suspend = auctionData.dataset.suspend === 'true';
+            if (suspend) {
+                // Save remaining time when paused
+                remainingTime = endDate - new Date();
+                updateTimer(); // Show "paused" message
+            } else {
+                // Recalculate endDate based on remaining time when unpaused
+                endDate = new Date(new Date().getTime() + remainingTime);
+                startTimer(); // Restart timer
+            }
+        });
+
+        observeChanges.observe(auctionData, { attributes: true, attributeFilter: ['data-enddate', 'data-suspend'] });
+
+        if (!suspend) {
+            startTimer(); // Start the timer initially if not suspended
+        } else {
+            updateTimer(); // Show "paused" message initially
+        }
+    }
+});
+
+
+
+
+
+

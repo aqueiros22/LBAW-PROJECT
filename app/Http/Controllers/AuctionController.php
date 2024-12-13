@@ -198,6 +198,54 @@ class AuctionController extends Controller
     
         return redirect()->route('auctions.index')->with('success', 'Auction updated successfully.');
     }
-    
+
+    public function pause(Request $request, $id)
+    {
+        $auction = Auction::findOrFail($id);
+
+        if (auth()->id() !== $auction->id_user) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if ($auction->suspend_) {
+            return redirect()->back()->withErrors(['error' => 'Auction is already paused.']);
+        }
+
+        $auction->update([
+            'suspend_' => true,
+            'status_' => 'paused',
+            'pause_start' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Auction paused.');
+    }
+
+    public function resume(Request $request, $id)
+    {
+        $auction = Auction::findOrFail($id);
+
+        if (auth()->id() !== $auction->id_user) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (!$auction->suspend_) {
+            return redirect()->back()->withErrors(['error' => 'Auction is not paused.']);
+        }
+
+        $pausedDuration = now()->diffInSeconds($auction->pause_start);
+
+        if ($pausedDuration > 48 * 3600) {
+            return redirect()->back()->withErrors(['error' => 'Cannot resume. Pause duration exceeded 48 hours.']);
+        }
+
+        $auction->update([
+            'suspend_' => false,
+            'status_' => 'active',
+            'pause_start' => null,
+            'enddate' => $auction->enddate->addSeconds($pausedDuration),
+        ]);
+
+        return redirect()->back()->with('success', 'Auction resumed.');
+    }    
 
 }

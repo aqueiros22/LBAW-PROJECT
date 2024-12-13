@@ -24,6 +24,7 @@ class Auction extends Model
         'startdate',
         'enddate',
         'auction_image',
+        'pause_start',
     ];
 
     protected $casts = [
@@ -72,6 +73,10 @@ class Auction extends Model
         if ($this->auction_image) {
             return asset('public/auction' . $this->auction_image);
         } 
+    }
+    public function canPause()
+    {
+        return !$this->suspend_ && now()->diffInHours($this->pause_start) <= 48;
     }
 
 }

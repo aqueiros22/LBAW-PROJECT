@@ -726,3 +726,8 @@ input[type="file"] {
   background-color: #5b53ff;
 }
 
+.timer.paused {
+  color: red;
+  font-weight: bold;
+}
+
