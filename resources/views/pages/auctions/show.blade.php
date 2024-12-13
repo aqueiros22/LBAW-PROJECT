@@ -111,6 +111,8 @@
                     </form>
                 @endif
         @endif
+    @endif
+    @if (Auth::check() && (auth()->id() === $auction->user->id || Auth::user()->isAdmin()))
         @if (!$auction->suspend_)
             <form action="{{ route('auction.pause', $auction->id) }}" method="POST">
                 @csrf
@@ -123,7 +125,6 @@
             </form>
         @endif
     @endif
-        
 
            
         <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4"">View Bid History</a>
