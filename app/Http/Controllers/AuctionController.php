@@ -127,15 +127,22 @@ class AuctionController extends Controller
     {
         $auction = Auction::findOrFail($id);
 
+        // Check if the auction has any bids
+        if ($auction->bids()->count() > 0) {
+            return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
+        }
+
+        // Ensure the auction belongs to the current user or the user is an admin
         if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
-    
 
+        // Proceed with deleting the auction
         $auction->delete();
 
         return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
     }
+
     public function edit($id)
     {
         $auction = Auction::with('item')->findOrFail($id);
