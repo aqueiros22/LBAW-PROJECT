@@ -115,6 +115,8 @@ class AuctionController extends Controller
 
         $auction->save();
 
+        \Log::info("Auction Created - ID: {$auction->id}, End Date: {$auction->enddate}");
+
         $item = new Item();
         $item->id_category = $request->category_id;
         $item->id_auction = $auction->id;

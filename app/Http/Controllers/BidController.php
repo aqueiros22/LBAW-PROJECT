@@ -17,6 +17,10 @@ class BidController extends Controller
         ]);
         
         $auction = Auction::findOrFail($request->id_auction);
+
+        \Log::info("Attempting to place a bid - Auction ID: {$auction->id}");
+        \Log::info("Auction End Date: {$auction->enddate}, Current Time: " . now());
+
         $user = Auth::user();
         $bidAmount = $request->amount;
 
