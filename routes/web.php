@@ -50,7 +50,6 @@ Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction
 
 
 
-
 // Profile
 Route::get('/profile/{id}', [ProfileController::class, 'show'])->name('profile.show');
 Route::get('/profile/{id}/edit', [ProfileController::class, 'edit'])->name('profile.edit')->middleware('auth');
