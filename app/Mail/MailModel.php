@@ -30,7 +30,7 @@ class MailModel extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name', // correct views
+            view: 'emails.recover_pass', 
         );
     }
 

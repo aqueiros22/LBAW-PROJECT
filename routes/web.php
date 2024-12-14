@@ -22,6 +22,7 @@ use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MailController;
 
 
 /*
@@ -48,7 +49,8 @@ Route::get('/auction/{id}/bids', [AuctionController::class, 'bidHistory'])->name
 Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auction.edit');
 Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
 
-
+// Mails
+Route::post('/recover-password', [MailController::class, 'send'])->name('recover.password');
 
 // Profile
 Route::get('/profile/{id}', [ProfileController::class, 'show'])->name('profile.show');
