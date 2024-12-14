@@ -39,6 +39,12 @@ class BidController extends Controller
             $previousHighestBidder->save();
         }
 
+        $timeRemaining = $auction->enddate->diffInMinutes(now());
+        if ($timeRemaining <= 15) {
+        $auction->enddate = $auction->enddate->addMinutes(30);
+        $auction->save();
+        }
+
         // Criar bid
         $bid = new Bid();
         $bid->amount = $bidAmount;
@@ -50,11 +56,6 @@ class BidController extends Controller
         $user->balance -= $bidAmount;
         $user->save();
 
-        $timeRemaining = $auction->enddate->diffInMinutes(now());
-        if ($timeRemaining <= 15) {
-        $auction->enddate = $auction->enddate->addMinutes(30);
-        $auction->save();
-        }
 
         return redirect()->back()->with('success', 'Bid placed successfully.');
     }

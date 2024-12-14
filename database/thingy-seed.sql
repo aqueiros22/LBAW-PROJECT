@@ -354,7 +354,9 @@ INSERT INTO auction (title, reserveprice, description_, status_, startdate, endd
 ('Bicycle', 250.00, 'A mountain bike.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '6 days',7),
 ('Guitar', 400.00, 'An electric guitar.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days',8),
 ('Camera', 500.00, 'A DSLR camera.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
-('Book', 20.00, 'A rare book.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10);
+('Book', 20.00, 'A rare book.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10),
+('Flash Auction', 100.00, 'A quick auction for a test.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '1 hour 36 minutes',9);
+
 
 
 -- Populate bid table
