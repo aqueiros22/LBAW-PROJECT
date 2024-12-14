@@ -212,8 +212,8 @@ CREATE INDEX auction_search_idx ON auction USING GIN (tsvectors);
 -- Triggers
 CREATE FUNCTION check_bid_timing() RETURNS TRIGGER AS $$
 BEGIN
-    IF NEW.date_ < (SELECT startdate FROM auction WHERE id = NEW.id_auction)
-       OR NEW.date_ > (SELECT enddate FROM auction WHERE id = NEW.id_auction) THEN
+    IF NEW.date_::timestamp < (SELECT startdate FROM auction WHERE id = NEW.id_auction) OR
+       NEW.date_::timestamp > (SELECT enddate FROM auction WHERE id = NEW.id_auction) THEN
         RAISE EXCEPTION 'Bids can only be placed within the auction’s active period.';
     END IF;
     RETURN NEW;
