@@ -20,8 +20,7 @@
                 <form action="{{ route('password.update') }}" method="POST">
                     @csrf
                     <input type="hidden" name="token" value="{{ $token }}">
-                    <input type="hidden" name="email" value="{{ $email }}">
-
+                    <input type="hidden" name="email" value="{{ old('email', $email) }}">
                     <div class="form-group">
                         <label for="password">New Password</label>
                         <input id="password" type="password" class="form-control" name="password" required>

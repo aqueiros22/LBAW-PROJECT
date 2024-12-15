@@ -25,8 +25,12 @@ class PasswordResetController extends Controller
             'token' => 'required',
         ]);
 
-        // Check if the token exists in the database
-        $token = DB::table('password_reset_tokens')->where('token', $request->token)->where('email', $request->email)->first();
+
+        $token = DB::table('password_reset_tokens')
+            ->where('token', $request->token)
+            ->where('email', $request->email)
+            ->where('created_at', '>', now()->subMinutes(60))  // Expire after 60 minutes
+            ->first();
 
         if (!$token) {
             return back()->withErrors(['token' => 'Invalid or expired token.']);
