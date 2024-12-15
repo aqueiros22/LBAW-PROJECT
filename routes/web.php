@@ -23,6 +23,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MailController;
+use App\Http\Controllers\Auth\PasswordResetController;
 
 
 /*
@@ -53,6 +54,10 @@ Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction
 Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');
 
 
+
+//PasswordReset
+Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 Route::get('/forgot-password', function () {return view('auth.forgot_password');})->name('password.request');
 
 // Profile
