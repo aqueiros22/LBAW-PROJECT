@@ -101,5 +101,36 @@
             @endforeach
         </tbody>
     </table>
+
+    <!-- Manage Auctions Section -->
+    <h2>Manage Auctions</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($auctions as $auction)
+                <tr>
+                    <td>{{ $auction->id }}</td>
+                    <td>{{ $auction->title }}</td>
+                    <td>{{ $auction->status_ }}</td>
+                    <td>
+                        <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-primary btn-sm">View</a>
+                        <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                        <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 </div>
 @endsection

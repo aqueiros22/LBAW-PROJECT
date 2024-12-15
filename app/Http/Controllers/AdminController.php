@@ -1,9 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\Auction;
 use App\Models\User;
 use App\Models\Category;
+
 use Illuminate\Http\Request;
+
 
 class AdminController extends Controller
 {
@@ -40,10 +43,13 @@ class AdminController extends Controller
         $users = User::orderByDesc('is_blocked') // Blocked users come first
                       ->orderBy('id')  // Then order by ID
                       ->get();
-
+        $query = Auction::query();
+        $auctions = $query->with('user')->get();
         foreach ($users as $user) {
             $user->average_review = $user->reviewsReceived->avg('rating'); // Calculate average rating
         }
-        return view('admin.users.index', compact('categories', 'users'));
+        
+
+        return view('admin.users.index', compact('categories', 'users', 'auctions'));
     }
 }
