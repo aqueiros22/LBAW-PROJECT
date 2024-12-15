@@ -27,6 +27,9 @@
         <h1 class="site-name"><a href="{{ url('/auctions') }}">QuickHammer</a></h1>
         @if (Auth::check())
             <div class="user-info">
+                @if (Auth::user()->isAdmin()) 
+                    <a class="button" href="{{ route('admin.users.index') }}">Admin Panel</a> 
+                @endif
                 <p class="balance">Balance: ${{ number_format(Auth::user()->balance, 2) }}</p>
                 <a class="button logout-button" href="{{ url('/logout') }}">Logout</a>
                 

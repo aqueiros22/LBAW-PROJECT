@@ -64,8 +64,8 @@ CREATE TABLE admin_ (
 
 CREATE TABLE user_appeal (
     id SERIAL PRIMARY KEY,
-    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    content TEXT NOT NULL
+    id_user INT REFERENCES users(id) ON DELETE SET NULL,
+    content TEXT
 );
 
 CREATE TABLE auction (
@@ -85,7 +85,7 @@ CREATE TABLE auction (
 CREATE TABLE bid (
     id SERIAL PRIMARY KEY,
     amount DECIMAL(10, 2) NOT NULL,
-    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id_user INT REFERENCES users(id) ON DELETE CASCADE,
     id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
     date_ TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
@@ -99,9 +99,9 @@ CREATE TABLE favourites (
 
 CREATE TABLE review (
     id SERIAL PRIMARY KEY,
-    id_user INT REFERENCES users(id) ON DELETE CASCADE,
-    id_reviewer INT REFERENCES users(id) ON DELETE CASCADE,
-    content TEXT NOT NULL,
+    id_user INT REFERENCES users(id) ON DELETE SET NULL,
+    id_reviewer INT REFERENCES users(id) ON DELETE SET NULL,
+    content TEXT,
     rating INT NOT NULL CHECK (rating > 0 AND rating <= 5),
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT no_self_review CHECK (id_user <> id_reviewer)
