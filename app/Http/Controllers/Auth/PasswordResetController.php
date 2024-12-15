@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,7 +13,7 @@ class PasswordResetController extends Controller
 {
     public function showResetForm(Request $request)
     {
-        return view('auth.passwords.reset', ['email' => $request->email, 'token' => $request->token]);
+        return view('auth.reset-password', ['email' => $request->email, 'token' => $request->token]);
     }
 
     public function reset(Request $request)
