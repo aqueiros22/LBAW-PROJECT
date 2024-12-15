@@ -11,12 +11,10 @@ class MailController extends Controller
     public function send(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
         ]);
 
         $mailData = [
-            'name' => $request->name,
             'email' => $request->email,
         ];
 

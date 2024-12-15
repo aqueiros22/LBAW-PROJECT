@@ -50,7 +50,10 @@ Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auct
 Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
 
 // Mails
-Route::post('/recover-password', [MailController::class, 'send'])->name('recover.password');
+Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');
+
+
+Route::get('/forgot-password', function () {return view('auth.forgot_password');})->name('password.request');
 
 // Profile
 Route::get('/profile/{id}', [ProfileController::class, 'show'])->name('profile.show');

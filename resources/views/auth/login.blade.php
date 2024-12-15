@@ -71,7 +71,7 @@
                     <a class="btn btn-outline-secondary" href="{{ route('register') }}">Register</a>
                 </form>
                 <div class="forgot-pass">
-                    <a>Forgot my password...</a>
+                    <a class="btn btn-link" href="{{ route('password.request') }}">Forgot my password</a>
                 </div>
                 <a href="{{ route('google-auth') }}">Continue with Google</a>
                 <div class="guest-login">
