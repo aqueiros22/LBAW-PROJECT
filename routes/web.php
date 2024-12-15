@@ -41,7 +41,7 @@ Route::redirect('/', '/login');
 // Auctions
 Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
 Route::get('/auction/create', [AuctionController::class, 'create'])->name('auction.create');
-Route::post('/auction', [AuctionController::class, 'store'])->name('auction.store');
+Route::post('/auction/create', [AuctionController::class, 'store'])->name('auction.store');
 Route::get('/auction/{id}', [AuctionController::class, 'show'])->name('auction.show');
 Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auction.destroy');
 Route::get('/auction/{id}/bids', [AuctionController::class, 'bidHistory'])->name('auction.bidHistory');
