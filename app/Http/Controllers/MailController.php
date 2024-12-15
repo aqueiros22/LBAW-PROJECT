@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\MailModel;
+use Illuminate\Support\Str;
 
 class MailController extends Controller
 {
@@ -16,10 +17,11 @@ class MailController extends Controller
 
         $mailData = [
             'email' => $request->email,
+            'token' => Str::random(60),
         ];
 
         Mail::to($request->email)->send(new MailModel($mailData));
 
-        return redirect()->route('home')->with('success', 'Password recovery email sent.');
+        return redirect()->route('login')->with('success', 'Password recovery email sent.');
     }
 }
