@@ -55,7 +55,11 @@
                     </button>
                 </form>
                 </div>
-                <div id="auction-data" data-enddate="{{ $auction->enddate }}"></div>
+                <div id="auction-data" 
+                    data-enddate="{{ $auction->enddate }}" 
+                    data-suspend="{{ $auction->suspend_ ? 'true' : 'false' }}"
+                    data-pausestart="{{ $auction->pause_start }}">
+                </div>
 
                 @if ($highestBid)
                 <div class="user-info-container">
@@ -72,12 +76,12 @@
         </div>
         @if (Auth::check() && (auth()->id() === $auction->user->id || Auth::user()->isAdmin()))
             @if (!$auction->suspend_)
-                <form action="{{ route('auction.pause', $auction->id) }}" method="POST">
+                <form action="{{ route('auction.pause', $auction->id) }}" method="POST" id="pause-form">
                     @csrf
                     <button type="submit" class="btn btn-warning mt-4">Pause Auction</button>
                 </form>
             @else
-                <form action="{{ route('auction.resume', $auction->id) }}" method="POST">
+                <form action="{{ route('auction.resume', $auction->id) }}" method="POST" id="resume-form">
                     @csrf
                     <button type="submit" class="btn btn-success mt-4">Resume Auction</button>
                 </form>
