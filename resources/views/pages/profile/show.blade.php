@@ -16,11 +16,15 @@
                 </div>
                 <h5 class="card-title">{{ $user->name }}</h5>
                 <p class="card-text">Email: {{ $user->email }}</p>
-                @if (Auth::id() === $user->id)
+                @if (Auth::id() === $user->id && Auth::user()->isAdmin())
+                    <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
+                    <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
+                @elseif (Auth::id() === $user->id)
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                     <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
                     <a href="{{ route('balance.add') }}" class="btn btn-edit mt-4">Add Credit</a>
                 @endif
+             
                 @if(Auth::user() && Auth::user()->isAdmin())
                     @if (Auth::id() != $user->id) <!-- Opening the condition -->
                         @if ($user->is_blocked)

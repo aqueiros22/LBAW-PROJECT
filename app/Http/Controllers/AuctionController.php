@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\FileController; 
+use Carbon\Carbon;
 
 class AuctionController extends Controller
 {
@@ -54,9 +55,13 @@ class AuctionController extends Controller
         }
 
 
-        $auctions = $query->with('user')->get();
+        $auctions = $query->with('user')->where('status_', 'active')->get();
         $categories = Category::all();
-
+        foreach ($auctions as $auction) {
+            if ($auction->status_ === 'active' && Carbon::now()->greaterThanOrEqualTo($auction->enddate)) {
+                $auction->update(['status_' => 'ended']);
+            }
+        }
         if ($request->ajax()) {
             return view('partials.auction_list', compact('auctions'))->render();
         }
@@ -69,6 +74,9 @@ class AuctionController extends Controller
     public function show($id)
     {
         $auction = Auction::with('bids.user')->findOrFail($id);
+          if ($auction->status_ === 'active' && Carbon::now()->greaterThanOrEqualTo($auction->enddate)) {
+            $auction->update(['status_' => 'ended']);
+        }
         $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
         $userHighestBid = $auction->bids()->where('id_user', auth()->id())->orderBy('amount', 'desc')->first();
         return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid'));
@@ -167,10 +175,9 @@ class AuctionController extends Controller
     {
         $auction = Auction::findOrFail($id);
     
-        if ($auction->id_user !== auth()->id()) {
+        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
-    
         $request->validate([
             'title' => 'required|string|max:255',
             'reserveprice' => 'required|numeric|min:0',
@@ -205,7 +212,7 @@ class AuctionController extends Controller
     {
         $auction = Auction::findOrFail($id);
 
-        if (auth()->id() !== $auction->id_user) {
+        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -226,7 +233,7 @@ class AuctionController extends Controller
     {
         $auction = Auction::findOrFail($id);
 
-        if (auth()->id() !== $auction->id_user) {
+        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 

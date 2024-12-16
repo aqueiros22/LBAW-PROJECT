@@ -28,9 +28,10 @@
         @if (Auth::check())
             <div class="user-info">
                 @if (Auth::user()->isAdmin()) 
-                    <a class="button" href="{{ route('admin.users.index') }}">Admin Panel</a> 
+                    <a class="button" href="{{ route('admin.users.index') }}">Admin Panel</a>
+                @else 
+                    <p class="balance">Balance: ${{ number_format(Auth::user()->balance, 2) }}</p>
                 @endif
-                <p class="balance">Balance: ${{ number_format(Auth::user()->balance, 2) }}</p>
                 <a class="button logout-button" href="{{ url('/logout') }}">Logout</a>
                 
                 <a class="button" href="{{ route('profile.show', ['id' => Auth::user()->id]) }}">{{ Auth::user()->name }}</a>

@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (timerElement && auctionData) {
         let endDate = new Date(auctionData.dataset.enddate);
-        let suspend = auctionData.dataset.suspend === 'true';
+        let suspend = auctionData.dataset.status_ === 'paused';
         let interval;
         let remainingTime = endDate - new Date(); // Track remaining time when paused
 
@@ -263,7 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
-
 
 
 

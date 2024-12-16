@@ -99,18 +99,21 @@
                     </form>
                 @else
                 @if (auth()->id() !== $auction->user->id)
-                @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
-                    <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
-                        @csrf
-                        <div class="form-group">
-                            <label for="amount">Bid Amount</label>
-                            <input type="number" name="amount" id="amount" class="form-control" required>
-                        </div>
-                        <input type="hidden" name="id_auction" value="{{ $auction->id }}">
-                        <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
-                    </form>
+                @if (now()->lessThan($auction->enddate))
+                    @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
+                        <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
+                            @csrf
+                            <div class="form-group">
+                                <label for="amount">Bid Amount</label>
+                                <input type="number" name="amount" id="amount" class="form-control" required>
+                            </div>
+                            <input type="hidden" name="id_auction" value="{{ $auction->id }}">
+                            <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
+                        </form>
+                    @else
+                        <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
+                    @endif
                 @else
-                    <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
                 @endif
             @else
                     <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>

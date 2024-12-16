@@ -24,12 +24,14 @@ class BidController extends Controller
         $user = Auth::user();
         $bidAmount = $request->amount;
 
-        // Verificar se o usuário tem saldo suficiente
         if ($user->balance < $bidAmount) {
             return redirect()->back()->withErrors('You do not have enough balance to place this bid.');
         }
         if($bidAmount < $auction->reserveprice) {
             return redirect()->back()->withErrors('Your bid must be higher than the reserve price.');
+        }
+        if ($auction->enddate < now()) {
+            return redirect()->back()->withErrors('This auction has already ended.');
         }
 
         $highestBid = Bid::where('id_auction', $request->id_auction)->orderBy('amount', 'desc')->first();
