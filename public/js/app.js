@@ -199,73 +199,72 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-    const timerElement = document.getElementById('auction-timer');
-    const auctionData = document.getElementById('auction-data');
+document.addEventListener("DOMContentLoaded", function () {
+    const auctionTimer = document.getElementById("auction-timer");
+    const auctionData = document.getElementById("auction-data");
+    const endDate = new Date(auctionData.dataset.enddate);
+    const suspend = auctionData.dataset.suspend === "true";
+    const pauseStart = auctionData.dataset.pausestart ? new Date(auctionData.dataset.pausestart) : null;
 
-    if (timerElement && auctionData) {
-        let endDate = new Date(auctionData.dataset.enddate);
-        let suspend = auctionData.dataset.suspend === 'true';
-        let interval;
-        let remainingTime = endDate - new Date(); // Track remaining time when paused
+    let remainingTime = Math.max(0, endDate - new Date());
 
-        const updateTimer = () => {
-            if (suspend) {
-                timerElement.textContent = 'Auction is paused.';
-                if (interval) {
-                    clearInterval(interval); // Stop the interval when paused
-                    interval = null;
-                }
-                return;
-            }
+    // Adjust remaining time if paused
+    if (suspend && pauseStart) {
+        const pausedDuration = new Date() - pauseStart;
+        remainingTime += pausedDuration;
+    }
 
-            const now = new Date();
-            const remaining = endDate - now;
+    let timerInterval = null;
 
-            if (remaining <= 0) {
-                timerElement.textContent = 'Auction has ended.';
-                clearInterval(interval);
-                return;
-            }
+    function updateTimerDisplay(time) {
+        const hours = Math.floor(time / (1000 * 60 * 60));
+        const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((time % (1000 * 60)) / 1000);
+        auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s remaining`;
+    }
 
-            const hours = Math.floor((remaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+    function startTimer() {
+        if (remainingTime <= 0) {
+            auctionTimer.textContent = "Auction ended.";
+            return;
+        }
 
-            timerElement.textContent = `${hours}h ${minutes}m ${seconds}s`;
-        };
-
-        const startTimer = () => {
-            if (!interval) {
-                interval = setInterval(updateTimer, 1000);
-            }
-        };
-
-        const observeChanges = new MutationObserver(() => {
-            suspend = auctionData.dataset.suspend === 'true';
-            if (suspend) {
-                // Save remaining time when paused
-                remainingTime = endDate - new Date();
-                updateTimer(); // Show "paused" message
+        timerInterval = setInterval(() => {
+            remainingTime -= 1000;
+            if (remainingTime <= 0) {
+                clearInterval(timerInterval);
+                auctionTimer.textContent = "Auction ended.";
             } else {
-                // Recalculate endDate based on remaining time when unpaused
-                endDate = new Date(new Date().getTime() + remainingTime);
-                startTimer(); // Restart timer
+                updateTimerDisplay(remainingTime);
             }
-        });
+        }, 1000);
+    }
 
-        observeChanges.observe(auctionData, { attributes: true, attributeFilter: ['data-enddate', 'data-suspend'] });
-
-        if (!suspend) {
-            startTimer(); // Start the timer initially if not suspended
-        } else {
-            updateTimer(); // Show "paused" message initially
+    function pauseTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
         }
     }
+
+    // Initial setup
+    if (suspend) {
+        pauseTimer();
+        updateTimerDisplay(remainingTime); // Show remaining time as static
+    } else {
+        startTimer();
+    }
+
+    // Pause and resume buttons
+    document.querySelectorAll(".btn-warning, .btn-success").forEach((button) => {
+        button.addEventListener("click", (event) => {
+            const action = event.target.textContent.toLowerCase();
+            if (action.includes("pause")) {
+                pauseTimer();
+            } else if (action.includes("resume")) {
+                startTimer();
+            }
+        });
+    });
 });
-
-
-
-
-
 
