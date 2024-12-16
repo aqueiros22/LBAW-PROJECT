@@ -26,13 +26,13 @@ class PasswordResetController extends Controller
         ]);
 
 
-        $token = DB::table('password_reset_tokens')
-            ->where('token', $request->token)
+        $tokenData = DB::table('password_reset_tokens')
             ->where('email', $request->email)
             ->where('created_at', '>', now()->subMinutes(60))  // Expire after 60 minutes
             ->first();
 
-        if (!$token) {
+        // Check if the token is valid
+        if (!$tokenData || !Hash::check($request->token, $tokenData->token)) {
             return back()->withErrors(['token' => 'Invalid or expired token.']);
         }
 

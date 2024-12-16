@@ -19,6 +19,7 @@ DROP TABLE IF EXISTS registered_user CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS favourites CASCADE;
 DROP TABLE IF EXISTS user_appeal CASCADE;
+DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 
 DROP FUNCTION IF EXISTS check_bid_timing CASCADE;
 DROP FUNCTION IF EXISTS close_auction CASCADE;
@@ -49,6 +50,12 @@ CREATE TABLE users (
     profile_image VARCHAR(255),
     balance DECIMAL(10, 2) DEFAULT 0,
     is_blocked BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE password_reset_tokens (
+    email VARCHAR(255) PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE registered_user (
