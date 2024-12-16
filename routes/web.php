@@ -175,3 +175,4 @@ Route::post('/balance/add', [BalanceController::class, 'addCredit'])->name('bala
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/features', [PageController::class, 'features'])->name('features');
 Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
+

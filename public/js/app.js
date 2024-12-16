@@ -279,7 +279,39 @@ document.addEventListener('DOMContentLoaded', function() {
               }
           });
       });
-  });
-  
-  
-  
+  });document.addEventListener('DOMContentLoaded', function() {
+    const filterSelect = document.getElementById('filter');
+    const contentSection = document.getElementById('content-section');
+
+    if (!filterSelect || !contentSection) {
+        console.error('Required elements not found');
+        return;
+    }
+
+    filterSelect.addEventListener('change', function() {
+        fetchFilteredContent();
+    });
+
+    function fetchFilteredContent() {
+        const filter = filterSelect.value;
+
+        fetch(`/admin/users?filter=${filter}`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.text();
+        })
+        .then(html => {
+            contentSection.innerHTML = html;
+        })
+        .catch(error => console.error('Error fetching filtered content:', error));
+    }
+
+    // Fetch initial content
+    fetchFilteredContent();
+});
