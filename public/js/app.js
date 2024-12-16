@@ -220,12 +220,25 @@ document.addEventListener("DOMContentLoaded", function () {
         const hours = Math.floor(time / (1000 * 60 * 60));
         const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((time % (1000 * 60)) / 1000);
-        auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s remaining`;
+
+        auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
+
+        // Apply styles based on remaining time
+        if (time <= 0) {
+            auctionTimer.classList.add("ended");
+            auctionTimer.classList.remove("warning");
+        } else if (time <= 10 * 60 * 1000) { // Less than 10 minutes
+            auctionTimer.classList.add("warning");
+            auctionTimer.classList.remove("ended");
+        } else {
+            auctionTimer.classList.remove("warning", "ended");
+        }
     }
 
     function startTimer() {
         if (remainingTime <= 0) {
             auctionTimer.textContent = "Auction ended.";
+            auctionTimer.classList.add("ended");
             return;
         }
 
@@ -234,6 +247,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (remainingTime <= 0) {
                 clearInterval(timerInterval);
                 auctionTimer.textContent = "Auction ended.";
+                auctionTimer.classList.add("ended");
             } else {
                 updateTimerDisplay(remainingTime);
             }
@@ -250,7 +264,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Initial setup
     if (suspend) {
         pauseTimer();
-        updateTimerDisplay(remainingTime); // Show remaining time as static
+        updateTimerDisplay(remainingTime); // Show static remaining time
     } else {
         startTimer();
     }
@@ -267,4 +281,5 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
+
 
