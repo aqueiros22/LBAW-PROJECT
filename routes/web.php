@@ -22,6 +22,8 @@ use App\Http\Controllers\BidHistoryController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MailController;
+use App\Http\Controllers\Auth\PasswordResetController;
 
 
 /*
@@ -50,8 +52,15 @@ Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction
 Route::post('/auction/{id}/pause', [AuctionController::class, 'pause'])->name('auction.pause');
 Route::post('/auction/{id}/resume', [AuctionController::class, 'resume'])->name('auction.resume');
 
+// Mails
+Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');
 
 
+
+//PasswordReset
+Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
+Route::get('/forgot-password', function () {return view('auth.forgot_password');})->name('password.request');
 
 // Profile
 Route::get('/profile/{id}', [ProfileController::class, 'show'])->name('profile.show');
@@ -176,3 +185,4 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/features', [PageController::class, 'features'])->name('features');
 Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
 
+Route::delete('/profile/{id}', [ProfileController::class, 'destroy'])->name('profile.destroy');

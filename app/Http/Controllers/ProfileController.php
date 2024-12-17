@@ -58,6 +58,17 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.show', $user->id)->with('success', 'Profile updated successfully.');
     }
+    public function destroy($id)
+    {
+        $user = User::findOrFail($id);
 
+        if (Auth::id() !== $user->id) {
+            return redirect()->route('profile.show', $user->id)->withErrors('You are not authorized to delete this profile.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('auctions.index')->with('success', 'Your profile has been deleted.');
+    }
 
 }

@@ -23,6 +23,11 @@
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                     <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
                     <a href="{{ route('balance.add') }}" class="btn btn-edit mt-4">Add Credit</a>
+                    <form action="{{ route('profile.destroy', $user->id) }}" method="POST" style="display:inline;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger mt-4" onclick="return confirm('Are you sure you want to delete your profile? This action cannot be undone.')">Delete Profile</button>
+                    </form>
                 @endif
              
                 @if(Auth::user() && Auth::user()->isAdmin())
