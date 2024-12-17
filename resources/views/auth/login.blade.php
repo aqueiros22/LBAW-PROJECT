@@ -73,9 +73,11 @@
                 <div class="forgot-pass">
                     <a class="btn btn-link" href="{{ route('password.request') }}">Forgot my password</a>
                 </div>
-                <a href="{{ route('google-auth') }}">Continue with Google</a>
+                <a href="{{ route('google-auth') }}" class="btn btn-google">
+                    <i class="fab fa-google"></i> Continue with Google
+                </a>
                 <div class="guest-login">
-                    <a class="guest" href="{{ route('auctions.index') }}">Continue as Guest</a>
+                    <a class="btn btn-guest" href="{{ route('auctions.index') }}">Continue as Guest</a>
                 </div>
             </div>
         </div>

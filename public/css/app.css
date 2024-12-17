@@ -420,24 +420,49 @@ h1 {
 }
 
 
-/* Style for the guest login section */
-.guest-login {
-  text-align: center;
-  margin-top: 1.5rem;
+.forgot-pass .btn-link {
+    color: #6c63ff;
+    text-decoration: none;
+    margin-bottom: 10px;
+    display: inline-block;
 }
 
-/* Style for the guest login link */
-.guest {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #6c63ff;
-  text-decoration: none;
-  transition: color 0.3s ease, text-decoration 0.3s ease;
+.forgot-pass .btn-link:hover {
+    font-weight: bold;
 }
 
-.guest:hover {
-  color: #554cfa;
+.btn-google {
+    display: inline-flex;
+    align-items: center;
+    background-color: #db4437;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
 
+.btn-google i {
+    margin-right: 8px;
+}
+
+.btn-google:hover {
+    background-color: #c23321;
+}
+
+.guest-login .btn-guest {
+    display: inline-block;
+    background-color: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.guest-login .btn-guest:hover {
+    background-color: #218838;
 }
 
 .btn-favourite {
