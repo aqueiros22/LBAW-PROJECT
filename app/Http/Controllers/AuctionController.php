@@ -80,7 +80,11 @@ class AuctionController extends Controller
         }
         $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
         $userHighestBid = $auction->bids()->where('id_user', auth()->id())->orderBy('amount', 'desc')->first();
-        $wonAuction = $auction->bids()->where('id_user', auth()->id())->where('amount', $auction->bids->max('amount'))->exists();
+        $auctionEnded = Carbon::now()->greaterThan($auction->enddate);
+        $wonAuction = $auctionEnded && $auction->bids()
+            ->where('id_user', auth()->id())
+            ->where('amount', $auction->bids->max('amount'))
+            ->exists();
         $addressProvided = Auction::where('id', $id)->whereNotNull('address_')->exists();
         return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid', 'wonAuction', 'addressProvided'));
     }
