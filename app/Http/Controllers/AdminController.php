@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Report;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\Bid;
 
 
 class AdminController extends Controller
@@ -19,11 +21,31 @@ class AdminController extends Controller
     {
         $user = User::find($id);
         if ($user) {
-            $user->is_blocked = true;
-            $user->save();
-        }
+            DB::transaction(function () use ($user) {
         
-        return back()->with('status', 'User has been blocked');
+                $user->is_blocked = true;
+                $user->save();
+
+
+                $auctions = Auction::where('id_user', $user->id)->get();
+
+                foreach ($auctions as $auction) {
+                    $highestBid = Bid::where('id_auction', $auction->id)->orderBy('amount', 'desc')->first();
+
+                    if ($highestBid) {
+                        $highestBidder = User::find($highestBid->id_user);
+                        if ($highestBidder) {
+                            $highestBidder->balance += $highestBid->amount;
+                            $highestBidder->save();
+                        }
+                    }
+                    Bid::where('id_auction', $auction->id)->delete();
+                    $auction->delete();
+                }
+            });
+        }
+
+        return back()->with('success', 'User has been blocked and their auctions have been deleted.');
     }
 
     public function unblockUser($id)
@@ -35,7 +57,7 @@ class AdminController extends Controller
             $user->appeals()->delete();
         }
 
-        return back()->with('status', 'User has been unblocked');
+        return back()->with('success', 'User has been unblocked');
     }
     
     public function index(Request $request)

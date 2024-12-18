@@ -29,7 +29,12 @@
                 <tr>
                     <td>{{ $category->id }}</td>
                     <td>{{ $category->category }}</td>
-                    <td>{{ $category->description_ }}</td>
+
+                    <td>
+                        <span class="tooltip" title="{{ $category->description_ }}">
+                            {{ strlen($category->description_) > 65 ? substr($category->description_, 0, 65) . '...' : $category->description_ }}
+                        </span>
+                    </td>
                     <td>
                         <form action="{{ route('categories.destroy', $category->id) }}" method="POST" style="display:inline;">
                             @csrf
@@ -62,7 +67,11 @@
             @foreach ($users as $user)
                 <tr>
                     <td>{{ $user->id }}</td>
-                    <td>{{ $user->name }}</td>
+                    <td>
+                        <span class="tooltip" title="{{ $user->name }}">
+                            {{ strlen($user->name) > 10 ? substr($user->name, 0, 10) . '...' : $user->name }}
+                        </span>
+                    </td>
                     <td>
                         <span class="tooltip" title="{{ $user->email }}">
                             {{ strlen($user->email) > 22 ? substr($user->email, 0, 22) . '...' : $user->email }}
