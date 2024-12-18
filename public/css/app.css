@@ -776,3 +776,107 @@ input[type="file"] {
 .tooltip:hover::after {
   opacity: 1;
 }
+
+/* Style for the notification dropdown menu */
+.dropdown-menu {
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 300px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: none;
+  z-index: 1000;
+}
+
+/* Show the dropdown when .show class is added */
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-menu ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dropdown-menu li {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.dropdown-menu li:hover {
+  background-color: #f4f4f4;
+}
+
+#no-notifications {
+  padding: 10px;
+  text-align: center;
+  color: #666;
+}
+
+/* Notification count badge */
+.bell-button {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-top: 14px;
+  margin-right: 10px;
+  margin-left: -5px;
+}
+
+.bell-button:hover {
+  background-color: #6c63ff;
+}
+
+
+.bell-button .badge {
+  position: absolute;
+  top: -2px; 
+  right: 22px; 
+  background-color: red;
+  color: white;
+  border-radius: 100px;
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.bell-button:hover,
+.bell-button:focus {
+  background-color: #6c63ff;
+}
+
+.bell-button:active {
+  background-color: #6c63ff;
+}
+
+.bell-button:focus-visible {
+  outline: none;
+}
+
+.mark-read-link {
+  display: inline-block;
+  color: #0260c4;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 15px;
+}
+
+.mark-read-link:hover {
+  color: #007bff;
+}
+
+.mark-all-read-link {
+  margin-left: 10px;
+}
+
+
+
+

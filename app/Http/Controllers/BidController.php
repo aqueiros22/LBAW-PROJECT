@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Bid;
 use App\Models\Auction;
+use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
 
 class BidController extends Controller
@@ -47,11 +48,11 @@ class BidController extends Controller
 
         $timeRemaining = $auction->enddate->diffInMinutes(now());
         if ($timeRemaining <= 15) {
-        $auction->enddate = $auction->enddate->addMinutes(30);
-        $auction->save();
+            $auction->enddate = $auction->enddate->addMinutes(30);
+            $auction->save();
         }
 
-        // Criar bid
+        // Create bid
         $bid = new Bid();
         $bid->amount = $bidAmount;
         $bid->id_user = auth()->id();
@@ -62,6 +63,13 @@ class BidController extends Controller
         $user->balance -= $bidAmount;
         $user->save();
 
+        // Create notification
+        $notification = new Notification();
+        $notification->id_user = $auction->id_user; // Owner of the auction
+        $notification->id_auction = $auction->id;
+        $notification->id_bid = $bid->id;
+        $notification->content = "A new bid of $" . number_format($bidAmount, 2) . " was placed on your auction: {$auction->title}.";
+        $notification->save();
 
         return redirect()->back()->with('success', 'Bid placed successfully.');
     }

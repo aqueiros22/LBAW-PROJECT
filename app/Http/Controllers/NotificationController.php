@@ -1,40 +1,44 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Notification;
+use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
     public function index()
     {
-        $notifications = Notification::all();
-        return view('notifications.index', compact('notifications'));
+        $notifications = Notification::where('id_user', Auth::id())
+            ->where('done', false)
+            ->orderBy('date_', 'desc')
+            ->get();
+
+        return response()->json($notifications);
     }
 
-    public function show($id)
+    public function markRead($id)
     {
-        $notification = Notification::findOrFail($id);
-        return view('notifications.show', compact('notification'));
-    }
+        $notification = Notification::where('id', $id)
+            ->where('id_user', Auth::id())
+            ->first();
 
-    public function store(Request $request)
-    {
-        $notification = Notification::create($request->all());
+        if ($notification) {
+            $notification->done = true;
+            $notification->save();
+        }
+
         return redirect()->back();
     }
 
-    public function update(Request $request, $id)
+    public function markAllRead()
     {
-        $notification = Notification::findOrFail($id);
-        $notification->update($request->all());
-        return redirect()->back();
+        Notification::where('id_user', Auth::id())
+            ->update(['done' => true]);
+
+            return redirect()->back();
     }
 
-    public function destroy($id)
-    {
-        $notification = Notification::findOrFail($id);
-        $notification->delete();
-        return redirect()->back();
-    }
+
 }

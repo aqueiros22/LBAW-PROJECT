@@ -15,8 +15,6 @@ class BalanceController extends Controller
     }
     public function addCredit(Request $request)
     {
-        
-      
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|min:1',
             'credit_card_number' => 'required|digits:16',
@@ -28,11 +26,16 @@ class BalanceController extends Controller
             $expiryDate = $request->input('expiry_date');
             $currentDate = Carbon::now();
 
-            $expiryDate = Carbon::createFromFormat('Y-m', $expiryDate)->endOfMonth();
+            try {
+                $expiryDate = Carbon::createFromFormat('Y-m', $expiryDate)->endOfMonth();
 
-            if ($expiryDate->lt($currentDate)) {
-                $validator->errors()->add('expiry_date', 'The expiry date must be equal to or later than the current date.');
+                if ($expiryDate->lt($currentDate)) {
+                    $validator->errors()->add('expiry_date', 'The expiry date must be equal to or later than the current date.');
+                }
+            } catch (\Exception $e) {
+                $validator->errors()->add('expiry_date', 'Invalid expiry date format.');
             }
+
             $user = Auth::user();
             $maxBalance = 99999999.00;
             if ($user->balance + $request->amount > $maxBalance) {

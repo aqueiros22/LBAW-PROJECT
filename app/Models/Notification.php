@@ -12,6 +12,8 @@ class Notification extends Model
 
     protected $table = 'notification_';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'id_user',
         'id_auction',

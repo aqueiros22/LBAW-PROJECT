@@ -82,13 +82,12 @@ Route::middleware('auth')->group(function () {
 
 
 // Notifications
-Route::controller(NotificationController::class)->group(function () {
-    Route::get('/notifications', 'index');
-    Route::get('/notifications/{id}', 'show');
-    Route::post('/notifications', 'store');
-    Route::put('/notifications/{id}', 'update');
-    Route::delete('/notifications/{id}', 'destroy');
-});
+Route::post('/notifications/{id}/mark-read', [NotificationController::class, 'markRead'])
+    ->name('notifications.markRead');
+
+Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])
+    ->name('notifications.markAllRead');
+
 
 // Transactions
 Route::controller(TransactionController::class)->group(function () {
