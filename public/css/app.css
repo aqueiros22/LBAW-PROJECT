@@ -789,7 +789,7 @@ input[type="file"] {
   color: #fff;
   padding: 5px;
   border-radius: 3px;
-  white-space: nowrap; color: #6c63ff;
+  white-space: nowrap;
   z-index: 1000;
   opacity: 0;
   transition: opacity 0.3s;
@@ -798,7 +798,8 @@ input[type="file"] {
 
 .tooltip:hover::after {
   opacity: 1;
-}
+};
+
 
 h3 {
   margin-top: 10px;

@@ -162,10 +162,26 @@
             @foreach ($reports as $report)
                 <tr>
                     <td>{{ $report->id }}</td>
-                    <td>{{ $report->auction->title ?? 'Unknown Auction' }}</td>
-                    <td>{{ $report->user->name ?? 'Anonymous' }}</td>
-                    <td>{{ $report->type_ }}</td>
-                    <td>{{ $report->description_ }}</td>
+                    <td>
+                    <span class="tooltip" title="{{ $report->auction->title ?? 'Unknown Auction' }}">
+                        {{ Str::limit($report->auction->title ?? 'Unknown Auction', 10) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="tooltip" title="{{ $report->user->name ?? 'Anonymous' }}">
+                        {{ Str::limit($report->user->name ?? 'Anonymous', 10) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="tooltip" title="{{ $report->type_ }}">
+                        {{ Str::limit($report->type_, 10) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="tooltip" title="{{ $report->description_ }}">
+                        {{ Str::limit($report->description_, 20) }}
+                    </span>
+                </td>
                     <td>
                         <a href="{{ route('auction.show', ['id' => $report->auction->id]) }}" class="btn btn-edit">Go to Auction</a>
                     </td>
