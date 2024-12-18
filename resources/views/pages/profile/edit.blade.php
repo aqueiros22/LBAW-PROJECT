@@ -3,20 +3,39 @@
 @section('title', 'Edit Profile')
 
 @section('content')
+
+@if ($errors->any() || session('success' || session('update_error')))
+    <div class="modal-overlay" id="messageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="messageModalLabel">{{ $errors->any() ? 'Error' : 'Success' }}</h5>
+                <button type="button" class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                @if ($errors->any() || session('update_error'))
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                        @foreach ($update_error as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                @elseif (session('success'))
+                    <p>{{ session('success') }}</p>
+                @endif
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+@endif
     <div class="container">
         <h1 class="my-4">Edit Profile</h1>
         <div class="edit-profile">
             <div class="profile">
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
+         
                 @if (session('update_error'))
                     <div class="alert alert-danger">
                         {{ session('update_error') }}
@@ -65,13 +84,11 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Crop Image</h5>
-                <button type="button" class="close" onclick="closeModal()">&times;</button>
             </div>
             <div class="modal-body">
                 <img id="crop-image" style="max-width: 100%;">
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
                 <button type="button" class="btn btn-primary" id="crop-confirm-button">Crop</button>
             </div>
         </div>

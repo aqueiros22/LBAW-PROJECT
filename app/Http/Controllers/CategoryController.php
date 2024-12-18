@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Category;
+use App\Models\Item;
 
 class CategoryController extends Controller
 {
@@ -46,7 +47,13 @@ class CategoryController extends Controller
     public function destroy($id)
     {
         $category = Category::findOrFail($id);
+        if ($category->category === 'Others') {
+            return redirect()->back()->withErrors('The "Others" category cannot be deleted.');
+        }
+        $othersCategory = Category::where('category', 'Others')->first();
+        Item::where('id_category', $category->id)->update(['id_category' => $othersCategory->id]);
         $category->delete();
-        return redirect()->back();
+
+        return redirect()->back()->with('success', 'Category deleted and items moved to Others.');
     }
 }

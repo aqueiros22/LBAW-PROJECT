@@ -317,5 +317,15 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function closeModal() {
-    document.getElementById('errorModal').style.display = 'none';
+    document.getElementById('messageModal').style.display = 'none';
+    
 }
+function closeModalcrop() {
+    document.getElementById('crop-modal').style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.getElementById('messageModal')) {
+        document.getElementById('messageModal').style.display = 'block';
+    }
+});
