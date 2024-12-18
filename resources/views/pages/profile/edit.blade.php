@@ -4,7 +4,7 @@
 
 @section('content')
 
-@if ($errors->any() || session('success' || session('update_error')))
+@if ($errors->any() || session('success'))
     <div class="modal-overlay" id="messageModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -12,12 +12,9 @@
                 <button type="button" class="close" onclick="closeModal()">&times;</button>
             </div>
             <div class="modal-body">
-                @if ($errors->any() || session('update_error'))
+                @if ($errors->any())
                     <ul>
                         @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                        @foreach ($update_error as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
@@ -66,12 +63,18 @@
                 
                     
                     <div class="form-group">
-                        <label for="password">Password</label>
-                        <input type="password" class="form-control" id="password" name="password">
+                        <label for="current_password">Current Password</label>
+                        <input type="password" name="current_password" id="current_password" class="form-control">
                     </div>
+
                     <div class="form-group">
-                        <label for="password_confirmation">Confirm Password</label>
-                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation">
+                        <label for="password">New Password</label>
+                        <input type="password" name="password" id="password" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirmation">Confirm New Password</label>
+                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control">
                     </div>
                     <button type="submit" class="btn btn-primary">Update Profile</button>
                 </form>

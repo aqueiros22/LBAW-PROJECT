@@ -174,10 +174,14 @@ class AuctionController extends Controller
     public function update(Request $request, $id)
     {
         $auction = Auction::findOrFail($id);
-    
+
         if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
+        if (Carbon::parse($auction->enddate)->isPast()) {
+            return redirect()->back()->withErrors('The auction has already ended and cannot be updated.');
+        }
+
         $request->validate([
             'title' => 'required|string|max:255',
             'reserveprice' => 'required|numeric|min:0',
@@ -187,24 +191,35 @@ class AuctionController extends Controller
             'enddate' => 'required|date|after:startdate',
             'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
-    
+
+        if (Carbon::parse($auction->startdate)->isPast()) {
+            if (Carbon::parse($request->startdate)->ne(Carbon::parse($auction->startdate))) {
+                return redirect()->back()->withErrors('The start date cannot be changed once the auction has started.');
+            }
+        }
+
+
+        if (Carbon::parse($request->enddate)->lt(Carbon::parse($auction->enddate))) {
+            return redirect()->back()->withErrors('The end date cannot be moved earlier. It can only be delayed.');
+        }
+
         $auction->title = $request->title;
         $auction->reserveprice = $request->reserveprice;
         $auction->description_ = $request->description_;
         $auction->startdate = $request->startdate;
         $auction->enddate = $request->enddate;
-    
+
         if ($request->hasFile('file')) {
             $path = FileController::uploadauction($request);
             $auction->auction_image = $path;
         }
-    
+
         $auction->save();
-    
+
         $item = $auction->item;
         $item->id_category = $request->category_id;
         $item->save();
-    
+
         return redirect()->route('auctions.index')->with('success', 'Auction updated successfully.');
     }
 

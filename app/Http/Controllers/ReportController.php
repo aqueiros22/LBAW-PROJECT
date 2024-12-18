@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Auction;
 use App\Models\Report;
-
+use App\Models\User;
 
 class ReportController extends Controller
 {
@@ -33,6 +33,9 @@ class ReportController extends Controller
 
     public function store(Request $request)
     {
+        if(auth()->user()->isAdmin()){
+            return redirect()->back()->withErrors('You cannot report an auction as an admin.');
+        }
         $request->validate([
             'id_auction' => 'required|exists:auction,id',
             'type_' => 'required|string|max:50',

@@ -63,8 +63,16 @@
                 <tr>
                     <td>{{ $user->id }}</td>
                     <td>{{ $user->name }}</td>
-                    <td>{{ $user->email }}</td>
-                    <td>${{ number_format($user->balance, 2) }}</td>
+                    <td>
+                        <span class="tooltip" title="{{ $user->email }}">
+                            {{ strlen($user->email) > 22 ? substr($user->email, 0, 22) . '...' : $user->email }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="tooltip" title="${{ number_format($user->balance, 2) }}">
+                            {{ strlen(number_format($user->balance, 2)) > 10 ? substr(number_format($user->balance, 2), 0, 10) . '...' : number_format($user->balance, 2) }}
+                        </span>
+                    </td>
                     <td>
                         @if($user->is_blocked)
                             <span class="text-danger">Blocked</span>
@@ -74,7 +82,7 @@
                     </td>
                     <td>
                         @if ($user->reviewsReceived->isEmpty())
-                            <span>No reviews yet.</span>
+                            <span>No reviews</span>
                         @else
                             @php
                                 $filledStars = floor($user->average_review);

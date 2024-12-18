@@ -40,7 +40,13 @@ class ProfileController extends Controller
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'password' => 'nullable|string|min:8|confirmed',
+            'current_password' => 'nullable|string',
         ]);
+        if ($request->filled('password')) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                return redirect()->back()->withErrors('The current password is incorrect.');
+            }
+        }
 
         $user->name = $request->name;
         $user->email = $request->email;
@@ -50,9 +56,10 @@ class ProfileController extends Controller
             $user->profile_image = $filePath;
         }
 
-        if ($request->password) {
+        if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
+
 
         $user->save();
 
