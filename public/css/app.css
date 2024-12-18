@@ -342,6 +342,7 @@ h1 {
   transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
+
 .btn-edit:hover {
   color: #ffffff;
   background-color: #838383;
@@ -749,6 +750,9 @@ h1 {
     transition: background-color 0.3s ease;
   }
 
+.text-center {
+    text-align:center;
+}
 
 input[type="file"] {
   display: none;
@@ -785,7 +789,7 @@ input[type="file"] {
   color: #fff;
   padding: 5px;
   border-radius: 3px;
-  white-space: nowrap;
+  white-space: nowrap; color: #6c63ff;
   z-index: 1000;
   opacity: 0;
   transition: opacity 0.3s;
@@ -794,4 +798,10 @@ input[type="file"] {
 
 .tooltip:hover::after {
   opacity: 1;
+}
+
+h3 {
+  margin-top: 10px;
+  font-size: 2rem;
+  font-weight: bold;
 }

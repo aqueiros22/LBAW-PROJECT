@@ -50,6 +50,7 @@ Route::get('/auction/{id}/bids', [AuctionController::class, 'bidHistory'])->name
 Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auction.edit');
 Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
 Route::post('/auction/{id}/togglePause', [AuctionController::class, 'togglePause'])->name('auction.togglePause');
+Route::post('/auction/{id}/storeAddress', [AuctionController::class, 'storeAddress'])->name('auction.storeAddress');
 
 // Mails
 Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');

@@ -12,6 +12,18 @@ class BidHistoryController extends Controller
     {
         $user = Auth::user();
         $bids = Bid::where('id_user', $user->id)->with('auction')->orderBy('date_', 'desc')->get();
-        return view('pages.bids.history', compact('bids'));
+        $highestBids = $bids->filter(function ($bid) {
+            return $bid->amount == $bid->auction->bids->max('amount') && !$bid->auction->enddate->isPast();
+        });
+    
+        $nonHighestBids = $bids->filter(function ($bid) {
+            return $bid->amount != $bid->auction->bids->max('amount') && !$bid->auction->enddate->isPast();
+        });
+    
+        $wonAuctions = $bids->filter(function ($bid) {
+            return $bid->amount == $bid->auction->bids->max('amount') && $bid->auction->enddate->isPast();
+        });
+    
+        return view('pages.bids.history', compact('highestBids', 'nonHighestBids', 'wonAuctions'));
     }
 }

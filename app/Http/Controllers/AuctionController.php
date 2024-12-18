@@ -9,6 +9,7 @@ use App\Models\Item;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\FileController; 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class AuctionController extends Controller
 {
@@ -79,7 +80,30 @@ class AuctionController extends Controller
         }
         $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
         $userHighestBid = $auction->bids()->where('id_user', auth()->id())->orderBy('amount', 'desc')->first();
-        return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid'));
+        $wonAuction = $auction->bids()->where('id_user', auth()->id())->where('amount', $auction->bids->max('amount'))->exists();
+        $addressProvided = Auction::where('id', $id)->whereNotNull('address_')->exists();
+        return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid', 'wonAuction', 'addressProvided'));
+    }
+    public function storeAddress(Request $request, $id)
+    {
+        $request->validate([
+            'address' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'country' => 'required|string|max:255',
+            'postal_code' => ['required', 'regex:/^\d{4}-\d{3}$/'],
+        ]);
+
+        $auction = Auction::findOrFail($id);
+        $user = Auth::user();
+
+        $auction->update([
+            'address_' => $request->address,
+            'city' => $request->city,
+            'country' => $request->country,
+            'postal_code' => $request->postal_code,
+        ]);
+
+        return redirect()->route('auction.show', $auction->id)->with('success', 'Address saved successfully.');
     }
 
     public function bidHistory($id)
@@ -92,6 +116,7 @@ class AuctionController extends Controller
         $categories = Category::all();
         return view('pages.auctions.create', compact('categories'));
     }
+
 
 
     public function store(Request $request)
