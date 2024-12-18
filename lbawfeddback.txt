@@ -11,13 +11,8 @@ ter authorship
 estar mais atento à checklist
 
 
-
-reports adicionar logica no painel admin
 sistema de mensagens
-
 notificações 
 ver imagens
-fazer a parte de acabar o leilao e adicionar o shipping address
-fazer o butao de pause e resume com ajax
-fazer o bid history para auctions a ganhar, a perder e terminadas que ganhei
+
 

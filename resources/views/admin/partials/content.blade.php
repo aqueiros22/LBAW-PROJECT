@@ -174,7 +174,7 @@
                 </td>
                 <td>
                     <span class="tooltip" title="{{ $report->type_ }}">
-                        {{ Str::limit($report->type_, 10) }}
+                        {{ Str::limit($report->type_, 25) }}
                     </span>
                 </td>
                 <td>
