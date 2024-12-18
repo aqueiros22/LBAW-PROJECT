@@ -19,7 +19,16 @@ class ReportController extends Controller
         return view('pages.reports.create', compact('auction', 'reports'));
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user');
+    }
 
+    // Relationship to Auction
+    public function auction()
+    {
+        return $this->belongsTo(Auction::class, 'id_auction');
+    }
 
     public function show($id)
     {

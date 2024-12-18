@@ -256,6 +256,9 @@ class AuctionController extends Controller
 
     return redirect()->back()->with('success', 'Auction resumed.');
 }
-
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
 }

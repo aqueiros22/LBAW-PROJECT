@@ -138,16 +138,22 @@
                 <th>ID</th>
                 <th>Reported Auction</th>
                 <th>Reported By</th>
-                <th>Reason</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>View Auction</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($reports as $report)
                 <tr>
                     <td>{{ $report->id }}</td>
-                    <td>{{ $report->id_auction }}</td>
-                    <td>{{ $report->id_user }}</td>
+                    <td>{{ $report->auction->title ?? 'Unknown Auction' }}</td>
+                    <td>{{ $report->user->name ?? 'Anonymous' }}</td>
                     <td>{{ $report->type_ }}</td>
+                    <td>{{ $report->description_ }}</td>
+                    <td>
+                        <a href="{{ route('auction.show', ['id' => $report->auction->id]) }}" class="btn btn-edit">Go to Auction</a>
+                    </td>
                 </tr>
             @endforeach
         </tbody>

@@ -54,6 +54,7 @@ class AdminController extends Controller
         if ($request->ajax()) {
             return view('admin.partials.content', compact('categories', 'users', 'auctions', 'reports', 'filter'))->render();
         }
+        $reports = Report::with(['user', 'auction'])->get();
 
         return view('admin.users.index', compact('categories', 'users', 'auctions', 'reports', 'filter'));
     }
