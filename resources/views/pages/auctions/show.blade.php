@@ -34,7 +34,6 @@
             <div class="auction-content">
                 <p class="subtitle">{{ $auction->description_ }}</p>
                 <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
-                <p>End Date: {{ $auction->enddate }}</p>
                 <div class="user-info-container">
                     <p>Created By: 
                         <a href="{{ route('profile.show', ['id' => $auction->user->id]) }}" class="profile-link">
@@ -72,19 +71,13 @@
                 @endif
             </div>
         </div>
-        @if (Auth::check() && (auth()->id() === $auction->user->id || Auth::user()->isAdmin()))
-            @if (!$auction->suspend_)
-                <form action="{{ route('auction.pause', $auction->id) }}" method="POST" id="pause-form">
-                    @csrf
-                    <button type="submit" class="btn btn-warning mt-4">Pause Auction</button>
-                </form>
-            @else
-                <form action="{{ route('auction.resume', $auction->id) }}" method="POST" id="resume-form">
-                    @csrf
-                    <button type="submit" class="btn btn-success mt-4">Resume Auction</button>
-                </form>
-            @endif
-        @endif
+        <form action="{{ route('auction.togglePause', $auction->id) }}" method="POST" id="toggle-pause-form">
+            @csrf
+            <button type="button" class="btn {{ $auction->suspend_ ? 'btn-success' : 'btn-warning' }} mt-4" id="toggle-pause-button">
+                {{ $auction->suspend_ ? 'Resume Auction' : 'Pause Auction' }}
+            </button>
+        </form>
+
         @if(Auth::guest())
                 <p>Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
             @else

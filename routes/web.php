@@ -49,8 +49,7 @@ Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auc
 Route::get('/auction/{id}/bids', [AuctionController::class, 'bidHistory'])->name('auction.bidHistory');
 Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auction.edit');
 Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
-Route::post('/auction/{id}/pause', [AuctionController::class, 'pause'])->name('auction.pause');
-Route::post('/auction/{id}/resume', [AuctionController::class, 'resume'])->name('auction.resume');
+Route::post('/auction/{id}/togglePause', [AuctionController::class, 'togglePause'])->name('auction.togglePause');
 
 // Mails
 Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');

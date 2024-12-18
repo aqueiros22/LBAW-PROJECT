@@ -18,12 +18,6 @@ sistema de mensagens
 notificações 
 ver imagens
 fazer a parte de acabar o leilao e adicionar o shipping address
+fazer o butao de pause e resume com ajax
+fazer o bid history para auctions a ganhar, a perder e terminadas que ganhei
 
-edit auction startdate so pode ser alterado se a auction ainda nao comecou e enddate nao pode ser antecipado
-edit password so com a password antiga
-alertas melhorados
-addcredit com valididacao de input 
-rate do admin e reports admin nao pode dar
-rever butao review profile no manage users do painel admin quando o user tem muito balance
-
-block users ver as auctions para apagar e restituir dinheiro

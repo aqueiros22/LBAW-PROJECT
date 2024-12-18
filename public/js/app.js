@@ -279,7 +279,8 @@ document.addEventListener('DOMContentLoaded', function() {
               }
           });
       });
-  });document.addEventListener('DOMContentLoaded', function() {
+  });
+  document.addEventListener('DOMContentLoaded', function() {
     const filterSelect = document.getElementById('filter');
     const contentSection = document.getElementById('content-section');
 
@@ -323,9 +324,67 @@ function closeModal() {
 function closeModalcrop() {
     document.getElementById('crop-modal').style.display = 'none';
 }
-
 document.addEventListener('DOMContentLoaded', function() {
-    if (document.getElementById('messageModal')) {
-        document.getElementById('messageModal').style.display = 'block';
+    const messageModal = document.getElementById('messageModal');
+    const messageModalLabel = document.getElementById('messageModalLabel');
+    const messageModalBody = document.querySelector('#messageModal .modal-body');
+    const togglePauseButton = document.getElementById('toggle-pause-button');
+
+    function openModal() {
+        messageModal.style.display = 'flex';
     }
+
+    function closeModal() {
+        messageModal.style.display = 'none';
+    }
+
+    function handleTogglePause(event) {
+        const form = document.getElementById('toggle-pause-form');
+        const url = form.action;
+        const formData = new FormData(form);
+
+        fetch(url, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json().catch(() => {
+            throw new Error('Invalid JSON response');
+        }))
+        .then(data => {
+            if (data.success) {
+                updateButton(data.action);
+                messageModalLabel.textContent = 'Success';
+                messageModalBody.innerHTML = `<p>Auction ${data.action} successfully.</p>`;
+                openModal();
+            } else {
+                messageModalLabel.textContent = 'Error';
+                messageModalBody.innerHTML = `<p>${data.error}</p>`;
+                openModal();
+            }
+        })
+        .catch(error => {
+            messageModalLabel.textContent = 'Error';
+            messageModalBody.innerHTML = `<p>An error occurred: ${error.message}</p>`;
+            openModal();
+            console.error(`Error ${form.id === 'pause-form' ? 'pausing' : 'resuming'} auction:`, error);
+        });
+    }
+
+    function updateButton(action) {
+        if (action === 'paused') {
+            togglePauseButton.textContent = 'Resume Auction';
+            togglePauseButton.classList.remove('btn-warning');
+            togglePauseButton.classList.add('btn-success');
+        } else if (action === 'resumed') {
+            togglePauseButton.textContent = 'Pause Auction';
+            togglePauseButton.classList.remove('btn-success');
+            togglePauseButton.classList.add('btn-warning');
+        }
+    }
+
+    togglePauseButton.addEventListener('click', handleTogglePause);
 });
