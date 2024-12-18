@@ -129,7 +129,7 @@
                                     @if ($review->reviewer)
                                         <span class="reviewer-name">By: {{ $review->reviewer->name }}</span>
                                     @else
-                                        <span class="reviewer-name">By: [Deleted User]</span>
+                                        <span class="reviewer-name">By: Anonymous</span>
                                     @endif
                                     <span class="review-date">{{ $review->date_ }}</span>
                                 </div>

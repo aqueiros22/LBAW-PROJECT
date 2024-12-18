@@ -17,11 +17,6 @@
                     </div>
                 @endif
 
-                @if (session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
-                @endif
                 @if (session('is_blocked'))
                     <div class="mt-4 alert alert-danger">
                         <p>Your account has been blocked. {{ session('appeal_submitted') ? 'You have already submitted an appeal.' : 'Please submit an appeal to the support team.' }}</p>
