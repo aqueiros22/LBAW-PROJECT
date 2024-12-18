@@ -9,3 +9,11 @@ fotter para wireframe
 fazer wiki
 ter authorship
 estar mais atento à checklist
+
+
+rate do admin e reports admin nao pode dar
+reports adicionar logica no painel admin
+notificações 
+rever alertas todos
+ver imagens
+testar se a imagem funciona tudo
