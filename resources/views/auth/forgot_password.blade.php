@@ -52,7 +52,7 @@
                         @endif
                     </div>
                     <button type="submit" class="btn btn-primary">Send Recovery Email</button>
-                    <a class="btn btn-outline-secondary" href="{{ route('login') }}">Back to Login</a>
+                    <a class="btn btn-edit" href="{{ route('login') }}">Back to Login</a>
                 </form>
             </div>
         </div>

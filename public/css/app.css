@@ -357,7 +357,9 @@ h1 {
 .btn-edit:hover,
 .btn-danger:hover,
 .btn-place-bid:hover, 
-.btn-create-auction:hover {
+.btn-create-auction:hover,
+.btn-primary:hover,
+.btn-outline-secondary:hover {
   background-color: #4b41fc !important;
 }
 .btn-success:focus,

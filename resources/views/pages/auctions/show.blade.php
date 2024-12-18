@@ -71,13 +71,14 @@
                 @endif
             </div>
         </div>
-        <form action="{{ route('auction.togglePause', $auction->id) }}" method="POST" id="toggle-pause-form">
-            @csrf
-            <button type="button" class="btn {{ $auction->suspend_ ? 'btn-success' : 'btn-warning' }} mt-4" id="toggle-pause-button">
-                {{ $auction->suspend_ ? 'Resume Auction' : 'Pause Auction' }}
-            </button>
-        </form>
-
+        @if(Auth::user()->id === $auction->user->id || Auth::user()->isAdmin())
+            <form action="{{ route('auction.togglePause', $auction->id) }}" method="POST" id="toggle-pause-form">
+                @csrf
+                <button type="button" class="btn {{ $auction->suspend_ ? 'btn-success' : 'btn-warning' }} mt-4" id="toggle-pause-button">
+                    {{ $auction->suspend_ ? 'Resume Auction' : 'Pause Auction' }}
+                </button>
+            </form>
+        @endif
         @if(Auth::guest())
                 <p>Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
             @else
