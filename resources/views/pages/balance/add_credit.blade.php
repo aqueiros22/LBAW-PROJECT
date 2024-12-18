@@ -40,15 +40,15 @@
             </div>
             <div class="form-group">
                 <label for="credit_card_number">Credit Card Number</label>
-                <input type="text" class="form-control" id="credit_card_number" name="credit_card_number" value="{{ old('credit_card_number') }}" required>
+                <input type="number" class="form-control" id="credit_card_number" name="credit_card_number" value="{{ old('credit_card_number') }}" required>
             </div>
             <div class="form-group">
-                <label for="expiry_date">Expiry Date/label>
-                <input type="month" class="form-control" id="expiry_date" name="expiry_date" value="{{ old('expiry_date') }}" placeholder="MM/YY" required>
+                <label for="expiry_date">Expiry Date</label>
+                <input type="month" class="form-control" id="expiry_date" name="expiry_date" value="{{ old('expiry_date') }}" placeholder="YYYY/MM" required>
             </div>
             <div class="form-group">
                 <label for="cvv">CVV</label>
-                <input type="text" class="form-control" id="cvv" name="cvv" value="{{ old('cvv') }}" required>
+                <input type="number" class="form-control" id="cvv" name="cvv" value="{{ old('cvv') }}" required>
             </div>
             <button type="submit" class="btn btn-primary">Add Credit</button>
         </form>
