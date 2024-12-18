@@ -315,3 +315,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Fetch initial content
     fetchFilteredContent();
 });
+
+function closeModal() {
+    document.getElementById('errorModal').style.display = 'none';
+}

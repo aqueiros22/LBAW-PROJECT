@@ -419,7 +419,7 @@ INSERT INTO category (category, description_) VALUES
 BEGIN;
 -- Insert auction
 INSERT INTO auction (title, description_, startdate, enddate, reserveprice, status_, suspend_, id_user)
-VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'Active', FALSE, 2);
+VALUES ('Sample Title', 'Sample Description', CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 100.00, 'active', FALSE, 2);
 
 -- Insert item associated with the auction
 INSERT INTO item (id_category, id_auction)

@@ -23,11 +23,6 @@
                 </div>
             </div>
         </div>
-        <script>
-            function closeModal() {
-                document.getElementById('errorModal').style.display = 'none';
-            }
-        </script>
     @endif
 
     <div class="container">
