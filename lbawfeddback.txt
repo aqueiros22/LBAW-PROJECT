@@ -13,7 +13,13 @@ estar mais atento à checklist
 
 rate do admin e reports admin nao pode dar
 reports adicionar logica no painel admin
+rever butao review profile no manage users do painel admin quando o user tem muito balance
+sistema de mensagens
+
+
 notificações 
 rever alertas todos
 ver imagens
-testar se a imagem funciona tudo
+fazer a parte de acabar o leilao e adicionar o shipping address
+
+
