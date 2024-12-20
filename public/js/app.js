@@ -203,12 +203,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const auctionData = document.getElementById("auction-data");
     const endDate = new Date(auctionData.dataset.enddate);
     const startDate = new Date(auctionData.dataset.startdate);
-    const suspend = auctionData.dataset.suspend === "true";
+    let suspend = auctionData.dataset.suspend === "true";
     const pauseStart = auctionData.dataset.pausestart ? new Date(auctionData.dataset.pausestart) : null;
 
-    const now = new Date();
+    let now = new Date();
     let remainingTime = Math.max(0, endDate - now);
 
+    // Handle countdown to start time
     if (now < startDate) {
         let startTimeRemaining = startDate - now;
 
@@ -230,6 +231,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    // Adjust remaining time if auction is paused
     if (suspend && pauseStart) {
         const pausedDuration = now - pauseStart;
         remainingTime += pausedDuration;
@@ -251,7 +253,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function initializeAuctionTimer() {
         timerInterval = setInterval(() => {
-            remainingTime -= 1000;
+            // Only decrement if the auction is not paused
+            if (!suspend) {
+                remainingTime -= 1000;
+            }
+
             if (remainingTime <= 0) {
                 clearInterval(timerInterval);
                 auctionTimer.textContent = "Auction ended.";
@@ -261,10 +267,25 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 1000);
     }
 
+    // Event listener to handle pause and unpause
+    document.addEventListener("auction:togglePause", function (event) {
+        suspend = event.detail.suspend; // Update suspend status
+        if (suspend) {
+            // Record the current pause time
+            auctionData.dataset.pausestart = new Date().toISOString();
+        } else {
+            // Adjust remaining time based on pause duration
+            const pauseDuration = new Date() - new Date(auctionData.dataset.pausestart);
+            remainingTime += pauseDuration;
+            auctionData.dataset.pausestart = null; // Reset pause start
+        }
+    });
+
     if (now >= startDate) {
         initializeAuctionTimer();
     }
 });
+
 
 
   

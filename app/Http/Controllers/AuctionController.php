@@ -249,7 +249,7 @@ class AuctionController extends Controller
             'pause_start' => now(),
         ]);
 
-        return redirect()->back()->with('success', 'Auction paused.');
+        return redirect()->back()->with('success', 'Auction paused. It can only be pause for a maximum time of 48 hours.');
     }
 
     public function resume(Request $request, $id)
