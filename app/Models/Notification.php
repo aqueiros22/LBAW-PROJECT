@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Notification extends Model
 {
     use HasFactory;
+    
+    const TYPE_AUCTION_ENDING = 'auction_ending';
+    const TYPE_AUCTION_ENDED = 'auction_ended';
+    const TYPE_AUCTION_CANCELED = 'auction_canceled';
+    const TYPE_AUCTION_WINNER = 'auction_winner';
 
     protected $table = 'notification_';
 
@@ -22,6 +27,7 @@ class Notification extends Model
         'date_',
         'content',
         'done',
+        'type',
     ];
 
     public function user(): BelongsTo
