@@ -101,8 +101,8 @@ class AuctionController extends Controller
             'reserveprice' => 'required|numeric|min:0',
             'description_' => 'required|string',
             'category_id' => 'required|exists:category,id',
-            'startdate' => 'required|date',
-            'enddate' => 'required|date|after:startdate',
+            'startdate' => 'required|date|after_or_equal:now',
+            'enddate' => 'required|date|after:now|after:startdate',
             'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
@@ -132,6 +132,7 @@ class AuctionController extends Controller
 
         return redirect()->route('auctions.index')->with('success', 'Auction created successfully.');
     }
+
 
     public function destroy($id)
     {

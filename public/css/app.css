@@ -777,23 +777,23 @@ input[type="file"] {
   opacity: 1;
 }
 
-/* Style for the notification dropdown menu */
+/* Notification dropdown menu */
 .dropdown-menu {
   position: absolute;
   top: 50px;
   right: 10px;
   background-color: #fff;
   border: 1px solid #ddd;
-  border-radius: 5px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  width: 300px;
+  border-radius: 8px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  width: 320px;
   max-height: 400px;
   overflow-y: auto;
   display: none;
   z-index: 1000;
+  padding: 10px 0;
 }
 
-/* Show the dropdown when .show class is added */
 .dropdown-menu.show {
   display: block;
 }
@@ -805,19 +805,58 @@ input[type="file"] {
 }
 
 .dropdown-menu li {
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
   cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0px;
 }
 
 .dropdown-menu li:hover {
-  background-color: #f4f4f4;
+  background-color: #f9f9f9;
+}
+
+.dropdown-menu li a:not(.mark-read-link) {
+  color: #333; 
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  flex-grow: 1;
+  word-wrap: break-word;
+}
+
+.dropdown-menu li a:hover {
+  color: #007bff;
 }
 
 #no-notifications {
   padding: 10px;
   text-align: center;
-  color: #666;
+  color: #999;
+  font-style: italic;
+}
+
+
+.inline-form {
+  display: inline;
+}
+
+.mark-all-read-link {
+  color: #0260c4;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.mark-all-read-link:hover {
+  color: #0056a3;
+  text-decoration: none;
 }
 
 /* Notification count badge */
@@ -861,22 +900,23 @@ input[type="file"] {
   outline: none;
 }
 
-.mark-read-link {
-  display: inline-block;
-  color: #0260c4;
-  cursor: pointer;
-  text-decoration: underline;
-  font-size: 15px;
-}
-
-.mark-read-link:hover {
-  color: #007bff;
-}
-
 .mark-all-read-link {
   margin-left: 10px;
 }
 
 
+.mark-read-link {
+  color: #0260c4;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+  background: none;
+  border: none;
+  padding: 0;
+}
 
+.mark-read-link:hover {
+  color: #0056a3; 
+  text-decoration: none;
+}
 

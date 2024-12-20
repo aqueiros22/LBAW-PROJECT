@@ -45,17 +45,17 @@
                                         {{ $notification->content }}
                                     </a>
                                     <!-- Mark as Read Form -->
-                                    <form action="{{ route('notifications.markRead', $notification->id) }}" method="POST" style="display: inline;">
+                                    <form action="{{ route('notifications.markRead', $notification->id) }}" method="POST" class="inline-form">
                                         @csrf
-                                        <button type="submit" class="btn btn-link">Mark as Read</button>
+                                        <a href="#" onclick="this.closest('form').submit();" class="mark-read-link">Mark as Read</a>
                                     </form>
                                 </li>
                             @endforeach
                             </ul>
                             <!-- Mark All as Read Form -->
-                            <form action="{{ route('notifications.markAllRead') }}" method="POST" style="text-align: right; margin-top: 10px;">
+                            <form action="{{ route('notifications.markAllRead') }}" method="POST" class="inline-form">
                                 @csrf
-                                <button type="submit" class="btn btn-primary">Mark All as Read</button>
+                                <a href="#" onclick="this.closest('form').submit();" class="mark-all-read-link">Mark All as Read</a>
                             </form>
                         @else
                             <p id="no-notifications">No new notifications</p>
