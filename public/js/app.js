@@ -209,7 +209,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const now = new Date();
     let remainingTime = Math.max(0, endDate - now);
 
-    // Handle case where auction has not started
     if (now < startDate) {
         let startTimeRemaining = startDate - now;
 
@@ -231,7 +230,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    // Adjust remaining time if paused
     if (suspend && pauseStart) {
         const pausedDuration = now - pauseStart;
         remainingTime += pausedDuration;
