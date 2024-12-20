@@ -199,87 +199,78 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   document.addEventListener("DOMContentLoaded", function () {
-      const auctionTimer = document.getElementById("auction-timer");
-      const auctionData = document.getElementById("auction-data");
-      const endDate = new Date(auctionData.dataset.enddate);
-      const suspend = auctionData.dataset.suspend === "true";
-      const pauseStart = auctionData.dataset.pausestart ? new Date(auctionData.dataset.pausestart) : null;
+    const auctionTimer = document.getElementById("auction-timer");
+    const auctionData = document.getElementById("auction-data");
+    const endDate = new Date(auctionData.dataset.enddate);
+    const startDate = new Date(auctionData.dataset.startdate);
+    const suspend = auctionData.dataset.suspend === "true";
+    const pauseStart = auctionData.dataset.pausestart ? new Date(auctionData.dataset.pausestart) : null;
+
+    const now = new Date();
+    let remainingTime = Math.max(0, endDate - now);
+
+    // Handle case where auction has not started
+    if (now < startDate) {
+        let startTimeRemaining = startDate - now;
+
+        const startTimerInterval = setInterval(() => {
+            startTimeRemaining -= 1000;
+
+            const startHours = Math.floor(startTimeRemaining / (1000 * 60 * 60));
+            const startMinutes = Math.floor((startTimeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+
+            auctionTimer.textContent = `Auction starts in ${startHours}h ${startMinutes}m`;
+
+            if (startTimeRemaining <= 0) {
+                clearInterval(startTimerInterval);
+                auctionTimer.textContent = "Auction started!";
+                initializeAuctionTimer();
+            }
+        }, 1000);
+
+        return;
+    }
+
+    // Adjust remaining time if paused
+    if (suspend && pauseStart) {
+        const pausedDuration = now - pauseStart;
+        remainingTime += pausedDuration;
+    }
+
+    let timerInterval = null;
+
+    function updateTimerDisplay(time) {
+        const hours = Math.floor(time / (1000 * 60 * 60));
+        const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((time % (1000 * 60)) / 1000);
+
+        auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
+
+        if (time <= 0) {
+            auctionTimer.textContent = "Auction ended.";
+        }
+    }
+
+    function initializeAuctionTimer() {
+        timerInterval = setInterval(() => {
+            remainingTime -= 1000;
+            if (remainingTime <= 0) {
+                clearInterval(timerInterval);
+                auctionTimer.textContent = "Auction ended.";
+            } else {
+                updateTimerDisplay(remainingTime);
+            }
+        }, 1000);
+    }
+
+    if (now >= startDate) {
+        initializeAuctionTimer();
+    }
+});
+
+
   
-      let remainingTime = Math.max(0, endDate - new Date());
-  
-      // Adjust remaining time if paused
-      if (suspend && pauseStart) {
-          const pausedDuration = new Date() - pauseStart;
-          remainingTime += pausedDuration;
-      }
-  
-      let timerInterval = null;
-  
-      function updateTimerDisplay(time) {
-          const hours = Math.floor(time / (1000 * 60 * 60));
-          const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
-          const seconds = Math.floor((time % (1000 * 60)) / 1000);
-  
-          auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
-  
-          // Apply styles based on remaining time
-          if (time <= 0) {
-              auctionTimer.classList.add("ended");
-              auctionTimer.classList.remove("warning");
-          } else if (time <= 10 * 60 * 1000) { // Less than 10 minutes
-              auctionTimer.classList.add("warning");
-              auctionTimer.classList.remove("ended");
-          } else {
-              auctionTimer.classList.remove("warning", "ended");
-          }
-      }
-  
-      function startTimer() {
-          if (remainingTime <= 0) {
-              auctionTimer.textContent = "Auction ended.";
-              auctionTimer.classList.add("ended");
-              return;
-          }
-  
-          timerInterval = setInterval(() => {
-              remainingTime -= 1000;
-              if (remainingTime <= 0) {
-                  clearInterval(timerInterval);
-                  auctionTimer.textContent = "Auction ended.";
-                  auctionTimer.classList.add("ended");
-              } else {
-                  updateTimerDisplay(remainingTime);
-              }
-          }, 1000);
-      }
-  
-      function pauseTimer() {
-          if (timerInterval) {
-              clearInterval(timerInterval);
-              timerInterval = null;
-          }
-      }
-  
-      // Initial setup
-      if (suspend) {
-          pauseTimer();
-          updateTimerDisplay(remainingTime); // Show static remaining time
-      } else {
-          startTimer();
-      }
-  
-      // Pause and resume buttons
-      document.querySelectorAll(".btn-warning, .btn-success").forEach((button) => {
-          button.addEventListener("click", (event) => {
-              const action = event.target.textContent.toLowerCase();
-              if (action.includes("pause")) {
-                  pauseTimer();
-              } else if (action.includes("resume")) {
-                  startTimer();
-              }
-          });
-      });
-  });document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', function() {
     const filterSelect = document.getElementById('filter');
     const contentSection = document.getElementById('content-section');
 

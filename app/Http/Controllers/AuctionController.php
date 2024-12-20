@@ -74,9 +74,16 @@ class AuctionController extends Controller
     public function show($id)
     {
         $auction = Auction::with('bids.user')->findOrFail($id);
-          if ($auction->status_ === 'active' && Carbon::now()->greaterThanOrEqualTo($auction->enddate)) {
+        $now = Carbon::now();
+
+        if ($auction->status_ === 'active' && $now->greaterThanOrEqualTo($auction->enddate)) {
             $auction->update(['status_' => 'ended']);
         }
+
+        if ($now->lessThan($auction->startdate)) {
+            $auction->status_ = 'not_started';
+        }
+
         $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
         $userHighestBid = $auction->bids()->where('id_user', auth()->id())->orderBy('amount', 'desc')->first();
         return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid'));

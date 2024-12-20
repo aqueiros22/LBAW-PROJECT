@@ -3,7 +3,7 @@
 @section('title', $auction->title)
 
 @section('content')
-  
+
 @if ($errors->any() || session('success'))
     <div class="modal-overlay" id="messageModal">
         <div class="modal-content">
@@ -28,21 +28,23 @@
         </div>
     </div>
 @endif
-    <div class="container">
-        <h1 class="my-4">{{ $auction->title }}</h1>
-        <div class="auction">
-            <div class="auction-content">
-                <p class="subtitle">{{ $auction->description_ }}</p>
-                <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
-                <p>End Date: {{ $auction->enddate }}</p>
-                <div class="user-info-container">
-                    <p>Created By: 
-                        <a href="{{ route('profile.show', ['id' => $auction->user->id]) }}" class="profile-link">
-                            {{ $auction->user->name }}
-                        </a>
-                    </p>
-                </div>
-                <div class= "time">
+
+<div class="container">
+    <h1 class="my-4">{{ $auction->title }}</h1>
+    <div class="auction">
+        <div class="auction-content">
+            <p class="subtitle">{{ $auction->description_ }}</p>
+            <p>Reserve Price: ${{ number_format($auction->reserveprice, 2) }}</p>
+            <p>Start Date: {{ $auction->startdate }}</p>
+            <p>End Date: {{ $auction->enddate }}</p>
+            <div class="user-info-container">
+                <p>Created By: 
+                    <a href="{{ route('profile.show', ['id' => $auction->user->id]) }}" class="profile-link">
+                        {{ $auction->user->name }}
+                    </a>
+                </p>
+            </div>
+            <div class="time">
                 <p id="auction-timer" class="timer"></p>
                 <form id="favourite-form" method="POST" action="{{ route('favourites.toggle', $auction->id) }}" style="display: inline;">
                     @csrf
@@ -52,26 +54,31 @@
                         </span>
                     </button>
                 </form>
-                </div>
-                <div id="auction-data" 
-                    data-enddate="{{ $auction->enddate }}" 
-                    data-suspend="{{ $auction->suspend_ ? 'true' : 'false' }}"
-                    data-pausestart="{{ $auction->pause_start }}">
-                </div>
-
-                @if ($highestBid)
-                <div class="user-info-container">
-                        <p>Highest Bid: ${{ number_format($highestBid->amount, 2) }} by 
-                            <a href="{{ route('profile.show', ['id' => $highestBid->user->id]) }}" class="profile-link">
-                                {{ $highestBid->user->name }}
-                            </a>
-                        </p>
-                    </div>
-                @else
-                    <p>No bids yet.</p>
-                @endif
             </div>
+            <div id="auction-data" 
+                data-enddate="{{ $auction->enddate }}" 
+                data-startdate="{{ $auction->startdate }}"
+                data-suspend="{{ $auction->suspend_ ? 'true' : 'false' }}"
+                data-pausestart="{{ $auction->pause_start }}">
+            </div>
+
+            @if ($highestBid)
+                <div class="user-info-container">
+                    <p>Highest Bid: ${{ number_format($highestBid->amount, 2) }} by 
+                        <a href="{{ route('profile.show', ['id' => $highestBid->user->id]) }}" class="profile-link">
+                            {{ $highestBid->user->name }}
+                        </a>
+                    </p>
+                </div>
+            @else
+                <p>No bids yet.</p>
+            @endif
         </div>
+    </div>
+
+    @if (now()->lessThan($auction->startdate))
+        <p class="text-warning mt-4">This auction has not started yet. It will start on {{ $auction->startdate }}.</p>
+    @else
         @if (Auth::check() && (auth()->id() === $auction->user->id || Auth::user()->isAdmin()))
             @if (!$auction->suspend_)
                 <form action="{{ route('auction.pause', $auction->id) }}" method="POST" id="pause-form">
@@ -85,60 +92,46 @@
                 </form>
             @endif
         @endif
-        @if(Auth::guest())
-                <p>Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
-            @else
-                @if(Auth::user() && Auth::user()->isAdmin())
-                
-                        <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction (Admin)</a>
-                    <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+
+        @if (Auth::guest())
+            <p>Please <a href="{{ route('login') }}" class="profile-link">log in</a> to access more features.</p>
+        @else
+            @if (auth()->id() !== $auction->user->id && now()->lessThan($auction->enddate))
+                @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
+                    <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
                         @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger"
-                                onclick="return confirm('As an admin, are you sure you want to delete this auction?')">
-                            Delete Auction (Admin)
-                        </button>
+                        <div class="form-group">
+                            <label for="amount">Bid Amount</label>
+                            <input type="number" name="amount" id="amount" class="form-control" required>
+                        </div>
+                        <input type="hidden" name="id_auction" value="{{ $auction->id }}">
+                        <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
                     </form>
                 @else
-                @if (auth()->id() !== $auction->user->id)
-                @if (now()->lessThan($auction->enddate))
-                    @if (!$userHighestBid || $userHighestBid->id !== $highestBid->id)
-                        <form action="{{ route('bids.store') }}" method="POST" class="mt-4">
-                            @csrf
-                            <div class="form-group">
-                                <label for="amount">Bid Amount</label>
-                                <input type="number" name="amount" id="amount" class="form-control" required>
-                            </div>
-                            <input type="hidden" name="id_auction" value="{{ $auction->id }}">
-                            <button type="submit" class="btn btn-place-bid mt-4">Place Bid</button>
-                        </form>
-                    @else
-                        <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
-                    @endif
-                @else
+                    <p class="mt-4 highest-bid-message">You already have the highest bid.</p>
                 @endif
-            @else
-                    <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>
-                    <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger"
-                                onclick="return confirm('Are you sure you want to delete this auction?')">
-                            Delete Auction
-                        </button>
-                    </form>
-                @endif
+            @endif
+
+            @if (auth()->id() === $auction->user->id || Auth::user()->isAdmin())
+                <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit mt-4">Edit Auction</a>
+                <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" class="mt-4">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this auction?')">
+                        Delete Auction
+                    </button>
+                </form>
+            @endif
         @endif
     @endif
 
-           
-        <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4"">View Bid History</a>
-        <a href="{{ route('auctions.index')}}" class="btn btn-edit mt-4"">Back to Auctions</a>
-        @auth
-            @if (auth()->check() && auth()->id() !== $auction->user->id)
-                <a href="{{ route('reports.create', $auction->id) }}" class="btn btn-edit mt-4">Report Auction</a>
-            @endif
-        @endauth
-    </div>
-    
+    <a href="{{ route('auction.bidHistory', $auction->id) }}" class="btn btn-edit mt-4">View Bid History</a>
+    <a href="{{ route('auctions.index') }}" class="btn btn-edit mt-4">Back to Auctions</a>
+    @auth
+        @if (auth()->check() && auth()->id() !== $auction->user->id)
+            <a href="{{ route('reports.create', $auction->id) }}" class="btn btn-edit mt-4">Report Auction</a>
+        @endif
+    @endauth
+</div>
+
 @endsection
