@@ -39,10 +39,11 @@ class BidController extends Controller
         if ($auction->enddate < now()) {
 
             // Inplement notifications here to tell all the bidders that the auction ended
-            $bidders = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
-            foreach ($bidders as $bidderId) {
+            $targets = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
+            $targets->push($auction->id_user);
+            foreach ($targets as $targetId) {
                 $notification = new Notification();
-                $notification->id_user = $bidderId;
+                $notification->id_user = $targetId;
                 $notification->id_auction = $auction->id;
                 $notification->content = "The auction '{$auction->title}' has ended.";
                 $notification->save();
@@ -78,10 +79,11 @@ class BidController extends Controller
             $auction->enddate = $auction->enddate->addMinutes(30);
             $auction->save();
         } elseif ($timeRemaining <= 30) {
-            $bidders = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
-            foreach ($bidders as $bidderId) {
+            $targets = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
+            $targets->push($auction->id_user);
+            foreach ($targets as $targetId) {
                 $notification = new Notification();
-                $notification->id_user = $bidderId;
+                $notification->id_user = $targetId;
                 $notification->id_auction = $auction->id;
                 $notification->content = "The auction '{$auction->title}' is ending.";
                 $notification->save();
