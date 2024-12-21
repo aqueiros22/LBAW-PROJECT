@@ -14,5 +14,5 @@ estar mais atento à checklist
 sistema de mensagens
 notificações 
 ver imagens
-
+nao dar para dar 2 vezes review a mesma pessoa, dar para editar o review
 

@@ -126,13 +126,12 @@ document.addEventListener('DOMContentLoaded', function() {
                       cropper.destroy();
                   }
                   cropper = new Cropper(cropImage, {
-                      aspectRatio: 1,
                       viewMode: 1,
                       autoCropArea: 1,
-                      movable: false,
-                      zoomable: false,
-                      rotatable: false,
-                      scalable: false,
+                      movable: true,
+                      zoomable: true,
+                      rotatable: true,
+                      scalable: true,
                   });
               };
               reader.readAsDataURL(file);
@@ -141,8 +140,6 @@ document.addEventListener('DOMContentLoaded', function() {
   
       cropConfirmButton.addEventListener('click', function() {
           const canvas = cropper.getCroppedCanvas({
-              width: 300,
-              height: 300,
           });
           canvas.toBlob(function(blob) {
               const url = URL.createObjectURL(blob);
@@ -158,8 +155,6 @@ document.addEventListener('DOMContentLoaded', function() {
           if (cropper) {
               event.preventDefault();
               const canvas = cropper.getCroppedCanvas({
-                  width: 300,
-                  height: 300,
               });
               canvas.toBlob(function(blob) {
                   const formData = new FormData(profileForm);
