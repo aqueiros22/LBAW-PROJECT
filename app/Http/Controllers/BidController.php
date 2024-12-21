@@ -37,6 +37,17 @@ class BidController extends Controller
 
         // Check if the auction has ended
         if ($auction->enddate < now()) {
+
+            // Inplement notifications here to tell all the bidders that the auction ended
+            $bidders = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
+            foreach ($bidders as $bidderId) {
+                $notification = new Notification();
+                $notification->id_user = $bidderId;
+                $notification->id_auction = $auction->id;
+                $notification->content = "The auction '{$auction->title}' has ended.";
+                $notification->save();
+            }
+
             return redirect()->back()->withErrors('This auction has already ended.');
         }
 
@@ -62,9 +73,19 @@ class BidController extends Controller
         
 
         $timeRemaining = $auction->enddate->diffInMinutes(now());
+
         if ($timeRemaining <= 15) {
             $auction->enddate = $auction->enddate->addMinutes(30);
             $auction->save();
+        } elseif ($timeRemaining <= 30) {
+            $bidders = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
+            foreach ($bidders as $bidderId) {
+                $notification = new Notification();
+                $notification->id_user = $bidderId;
+                $notification->id_auction = $auction->id;
+                $notification->content = "The auction '{$auction->title}' is ending.";
+                $notification->save();
+            }
         }
 
         // Create the new bid
