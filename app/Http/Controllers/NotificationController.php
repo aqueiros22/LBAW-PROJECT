@@ -29,7 +29,6 @@ class NotificationController extends Controller
                 'done' => false,
             ]);
 
-            // Mark auction as notified
             $auction->notified_ending = true;
             $auction->save();
         }
@@ -41,7 +40,6 @@ class NotificationController extends Controller
     {
         $now = Carbon::now();
 
-        // Fetch auctions that have ended but not yet notified
         $endedAuctions = Auction::where('enddate', '<=', $now->toDateTimeString())
                             ->where('notified_ended', false)
                             ->get();
@@ -55,7 +53,17 @@ class NotificationController extends Controller
                 'done' => false,
             ]);
 
-            // Mark auction as notified for ending
+            $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
+            if ($highestBid) {
+                Notification::create([
+                    'id_user' => $highestBid->id_user,
+                    'id_auction' => $auction->id,
+                    'content' => "Congratulations! You won the auction '{$auction->title}'.",
+                    'date_' => now(),
+                    'done' => false,
+                ]);
+            }
+
             $auction->notified_ended = true;
             $auction->save();
         }
