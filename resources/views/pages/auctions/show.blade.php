@@ -55,6 +55,14 @@
                     </button>
                 </form>
             </div>
+            @if (now()->greaterThanOrEqualTo($auction->enddate) && $highestBid && $highestBid->user->id === auth()->id())
+                <div class="auction-winner-message mt-5 mb-3">
+                    <p class="winner-text">🎉 Congratulations! You have won the auction. 🎉</p>
+                </div>
+                <a href="{{ route('auctions.shipping', $auction->id) }}" class="btn btn-edit mt-4">Proceed to Shipping</a>
+            @endif
+
+
             <div id="auction-data" 
                 data-enddate="{{ $auction->enddate }}" 
                 data-startdate="{{ $auction->startdate }}"

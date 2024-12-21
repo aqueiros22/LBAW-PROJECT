@@ -367,8 +367,7 @@ INSERT INTO auction (title, reserveprice, description_, status_, startdate, endd
 ('Guitar', 400.00, 'An electric guitar.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days',8),
 ('Camera', 500.00, 'A DSLR camera.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
 ('Book', 20.00, 'A rare book.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10),
-('Flash Auction', 100.00, 'A quick auction for a test.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '1 hour 36 minutes',9);
-
+('Flash Auction', 100.00, 'A quick auction for a test.', 'active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '1 minute',9);
 
 
 -- Populate bid table
@@ -382,7 +381,8 @@ INSERT INTO bid (amount, id_user, id_auction, date_) VALUES
 (450.00, 7, 8, CURRENT_TIMESTAMP),
 (550.00, 8, 9, CURRENT_TIMESTAMP),
 (30.00, 9, 10, CURRENT_TIMESTAMP),
-(50.00, 10, 1, CURRENT_TIMESTAMP);
+(50.00, 10, 1, CURRENT_TIMESTAMP),
+(150.00, 2, 11, CURRENT_TIMESTAMP);
 
 -- Populate review table
 INSERT INTO review (id_user,id_reviewer, content, rating, date_) VALUES

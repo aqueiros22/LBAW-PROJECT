@@ -51,6 +51,9 @@ Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auct
 Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
 Route::post('/auction/{id}/pause', [AuctionController::class, 'pause'])->name('auction.pause');
 Route::post('/auction/{id}/resume', [AuctionController::class, 'resume'])->name('auction.resume');
+Route::get('/auctions/{id}/shipping', [AuctionController::class, 'shipping'])->name('auctions.shipping');
+Route::post('/auctions/{id}/shipping', [AuctionController::class, 'submitShipping'])->name('auctions.shipping.submit');
+
 
 // Mails
 Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');

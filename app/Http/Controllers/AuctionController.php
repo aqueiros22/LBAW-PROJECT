@@ -305,5 +305,25 @@ class AuctionController extends Controller
     return redirect()->back()->with('success', 'Auction resumed.');
 }
 
+public function shipping($id)
+{
+    $auction = Auction::with('bids.user')->findOrFail($id);
+    
+
+    return view('pages.auctions.shipping', compact('auction'));
+}
+
+public function submitShipping(Request $request, $id)
+{
+    $request->validate([
+        'full_name' => 'required|string|max:255',
+        'address' => 'required|string|max:1000',
+        'contact_number' => 'required|string|max:20',
+    ]);
+
+
+    return redirect()->route('auctions.index')->with('success', 'Shipping details submitted successfully.');
+}
+
 
 }

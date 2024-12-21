@@ -920,3 +920,6 @@ input[type="file"] {
   text-decoration: none;
 }
 
+.user-info-container{
+  margin-top: 10px;
+}
