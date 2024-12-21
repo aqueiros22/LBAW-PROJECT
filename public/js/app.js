@@ -247,7 +247,15 @@ document.addEventListener('DOMContentLoaded', function() {
         auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
 
         if (time <= 0) {
+            clearInterval(timerInterval);
             auctionTimer.textContent = "Auction ended.";
+            auctionTimer.classList.add("ended");
+            auctionTimer.classList.remove("warning");
+        } else if (time <= 15 * 60 * 1000) {
+            auctionTimer.classList.add("warning");
+            auctionTimer.classList.remove("ended");
+        } else {
+            auctionTimer.classList.remove("warning", "ended");
         }
     }
 
