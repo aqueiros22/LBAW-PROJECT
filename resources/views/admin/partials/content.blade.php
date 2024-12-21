@@ -132,13 +132,15 @@
                     <td>{{ $auction->title }}</td>
                     <td>{{ $auction->status_ }}</td>
                     <td>
-                        <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-edit btn-sm">View</a>
-                        <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit btn-sm">Edit</a>
-                        <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm">Delete</button>
-                        </form>
+                        <div class="auctions-actions">
+                            <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-edit btn-sm">View</a>
+                            <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit btn-sm">Edit</a>
+                            <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @endforeach

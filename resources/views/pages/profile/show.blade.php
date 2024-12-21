@@ -129,7 +129,7 @@
             </div>
         @endif
 
-        @if (Auth::check() && Auth::id() !== $user->id)
+        @if (Auth::check() && Auth::id() !== $user->id && !Auth::user()->isAdmin())
             <div class="rate-button-container">
                 <a href="{{ route('review.create', $user->id) }}" class="btn btn-edit mt-4">Rate {{ $user->name }}</a>
             </div>
