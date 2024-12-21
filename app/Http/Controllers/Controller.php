@@ -16,7 +16,7 @@ class Controller extends BaseController
         view()->composer('layouts.app', function ($view) {
             if (auth()->check()) {
                 $notifications = Notification::where('id_user', auth()->id())
-                    ->where('done', false) // Fetch only unread notifications
+                    ->where('done', false)
                     ->orderBy('date_', 'desc')
                     ->get();
                 $view->with('notifications', $notifications);

@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Auction;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Notification;
+use App\Models\Favourite;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\FileController; 
 use Carbon\Carbon;
@@ -142,24 +144,47 @@ class AuctionController extends Controller
 
 
     public function destroy($id)
-    {
-        $auction = Auction::findOrFail($id);
+{
+    $auction = Auction::with('bids.user')->findOrFail($id);
 
-        // Check if the auction has any bids
-        if ($auction->bids()->count() > 0) {
-            return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
-        }
-
-        // Ensure the auction belongs to the current user or the user is an admin
-        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
-            abort(403, 'Unauthorized action.');
-        }
-
-        // Proceed with deleting the auction
-        $auction->delete();
-
-        return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
+    // Check if the auction belongs to the current user or the user is an admin
+    if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
+        abort(403, 'Unauthorized action.');
     }
+
+    // Check if the auction has bids
+    if ($auction->bids()->count() > 0) {
+        return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
+    }
+
+    // Notify the owner
+    Notification::create([
+        'id_user' => $auction->id_user,
+        'content' => "Auction '{$auction->title}' has been canceled!",
+        'date_' => now(),
+        'done' => false,
+    ]);
+
+    // Notify users who favorited the auction
+    $favouritedUsers = Favourite::where('auction_id', $id)->pluck('user_id');
+    foreach ($favouritedUsers as $userId) {
+        Notification::create([
+            'id_user' => $userId,
+            'content' => "The auction '{$auction->title}' that you favorited has been canceled.",
+            'date_' => now(),
+            'done' => false,
+        ]);
+    }
+
+    // Delete the auction
+    $auction->delete();
+
+    return redirect()->route('auctions.index')->with('success', 'Auction canceled successfully.');
+}
+
+
+
+
 
     public function edit($id)
     {

@@ -88,6 +88,13 @@ Route::post('/notifications/{id}/mark-read', [NotificationController::class, 'ma
 Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])
     ->name('notifications.markAllRead');
 
+Route::get('/notifications/notify-ending-auctions', [NotificationController::class, 'notifyEndingAuctions'])
+    ->middleware('auth')
+    ->name('notifications.notifyEndingAuctions');
+
+Route::get('/notifications/notify-ended-auctions', [NotificationController::class, 'notifyEndedAuctions'])
+    ->middleware('auth')
+    ->name('notifications.notifyEndedAuctions');
 
 // Transactions
 Route::controller(TransactionController::class)->group(function () {

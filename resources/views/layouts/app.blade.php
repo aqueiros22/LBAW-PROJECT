@@ -38,21 +38,26 @@
                     </button>
                     <div id="notification-menu" class="dropdown-menu hidden">
                         @if($notifications->count() > 0)
-                            <ul id="notification-list">
+                        <ul id="notification-list">
                             @foreach($notifications as $notification)
                                 <li id="notification-{{ $notification->id }}">
-                                    <a href="{{ route('auction.show', ['id' => $notification->id_auction]) }}">
-                                        {{ $notification->content }}
-                                    </a>
-                                    <!-- Mark as Read Form -->
+                                    @if($notification->id_auction)
+                                        <a href="{{ route('auction.show', ['id' => $notification->id_auction]) }}">
+                                            {{ $notification->content }}
+                                        </a>
+                                    @else
+                                        <a>{{ $notification->content }}</a>
+                                    @endif
+
+                                    
                                     <form action="{{ route('notifications.markRead', $notification->id) }}" method="POST" class="inline-form">
                                         @csrf
                                         <a href="#" onclick="this.closest('form').submit();" class="mark-read-link">Mark as Read</a>
                                     </form>
                                 </li>
                             @endforeach
-                            </ul>
-                            <!-- Mark All as Read Form -->
+                        </ul>
+                            
                             <form action="{{ route('notifications.markAllRead') }}" method="POST" class="inline-form">
                                 @csrf
                                 <a href="#" onclick="this.closest('form').submit();" class="mark-all-read-link">Mark All as Read</a>
@@ -61,6 +66,7 @@
                             <p id="no-notifications">No new notifications</p>
                         @endif
                     </div>
+                    
 
                     <a class="button logout-button" href="{{ url('/logout') }}">Logout</a>
                     <a class="button" href="{{ route('profile.show', ['id' => Auth::user()->id]) }}">{{ Auth::user()->name }}</a>
