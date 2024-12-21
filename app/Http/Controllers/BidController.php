@@ -37,7 +37,14 @@ class BidController extends Controller
 
         // Check if the auction has ended
         if ($auction->enddate < now()) {
-
+            if ($highestBid !== null){
+                $winningBid = $auction->bids()->orderBy('amount', 'desc')->first();
+                $notification = new Notification();
+                $notification->id_user = $winningBid->id_user;
+                $notification->id_auction = $auction->id;
+                $notification->content = "Congratulations! You won auction '{$auction->title}'.";
+                $notification->save();
+            }
             // Inplement notifications here to tell all the bidders that the auction ended
             $targets = Bid::where('id_auction', $auction->id)->distinct('id_user')->pluck('id_user');
             $targets->push($auction->id_user);
