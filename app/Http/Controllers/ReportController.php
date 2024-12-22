@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use App\Models\Auction;
 use App\Models\Report;
 use App\Models\User;
+use App\Models\Admin;
+use App\Models\Notification;
 
 class ReportController extends Controller
 {
@@ -42,7 +44,7 @@ class ReportController extends Controller
             'description_' => 'required|string',
         ]);
 
-        \App\Models\Report::create([
+        Report::create([
             'id_auction' => $request->id_auction,
             'id_user' => auth()->id(),
             'type_' => $request->type_,
@@ -50,6 +52,17 @@ class ReportController extends Controller
             'state_' => 'Waiting',
             'date_' => now(),
         ]);
+
+        $admins = Admin::all();
+        foreach ($admins as $admin) {
+            Notification::create([
+                'id_user' => $admin->id_user,
+                'id_auction' => $request->id_auction,
+                'content' => "A new report has been submitted for auction ID {$request->id_auction}.",
+                'date_' => now(),
+                'done' => false,
+            ]);
+        }
 
         return redirect()->route('auctions.index')->with('success', 'Your report has been successfully submitted. Thank you for your feedback!');
     }
