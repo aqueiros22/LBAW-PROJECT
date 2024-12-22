@@ -895,7 +895,7 @@ input[type="file"] {
 
 .tooltip:hover::after {
   opacity: 1;
-};
+}
 
 
 h3 {
