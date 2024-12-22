@@ -328,6 +328,8 @@ function closeModal() {
 function closeModalcrop() {
     document.getElementById('crop-modal').style.display = 'none';
 }
+
+
 document.addEventListener('DOMContentLoaded', function() {
     const messageModal = document.getElementById('messageModal');
     const messageModalLabel = document.getElementById('messageModalLabel');
@@ -342,6 +344,7 @@ document.addEventListener('DOMContentLoaded', function() {
         messageModal.style.display = 'none';
     }
 
+    // Function to handle the pause/resume auction action
     function handleTogglePause(event) {
         const form = document.getElementById('toggle-pause-form');
         const url = form.action;
@@ -378,6 +381,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Function to update the pause/resume button's appearance and text based on action
     function updateButton(action) {
         if (action === 'paused') {
             togglePauseButton.textContent = 'Resume Auction';
@@ -398,12 +402,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const bellButton = document.querySelector('.bell-button');
     const notificationMenu = document.getElementById('notification-menu');
 
+    // Function to toggle the dropdown for notifications
     function toggleDropdown() {
         notificationMenu.classList.toggle('show');
     }
 
     bellButton.addEventListener('click', toggleDropdown);
 
+    // Close the notification dropdown when clicking outside
     document.addEventListener('click', function (event) {
         if (!bellButton.contains(event.target) && !notificationMenu.contains(event.target)) {
             notificationMenu.classList.remove('show');
