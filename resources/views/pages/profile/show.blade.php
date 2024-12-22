@@ -49,11 +49,29 @@
                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-edit mt-4">Edit Profile</a>
                     <a href="{{ route('favourites.index') }}" class="btn btn-edit mt-4">View My Favorite Auctions</a>
                     <a href="{{ route('balance.add') }}" class="btn btn-edit mt-4">Add Credit</a>
-                    <form action="{{ route('profile.destroy', $user->id) }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger mt-4" onclick="return confirm('Are you sure you want to delete your profile? This action cannot be undone.')">Delete Profile</button>
-                    </form>
+                    <div id="confirmationModal" class="modal-overlay" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            Confirm Deletion
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete your profile? This action cannot be undone.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button id="confirmDelete" class="btn btn-danger">Delete Profile</button>
+                            <button id="cancelDelete" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário de exclusão -->
+                <form id="deleteForm" action="{{ route('profile.destroy', $user->id) }}" method="POST" style="display:inline;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="button" class="btn btn-danger mt-4" id="deleteButton">
+                        Delete Profile
+                    </button>
+                </form>
                 @endif
              
                 @if(Auth::user() && Auth::user()->isAdmin())
@@ -69,11 +87,26 @@
                                 <button type="submit" class="btn btn-danger mt-4">BLOCK USER(Admin)</button>
                             </form>
                         @endif
-                        <form method="POST" action="{{ route('user.destroy', $user->id) }}" style="display:inline;" class="mt-4">
+                        <div id="confirmationModal" class="modal-overlay" style="display: none;">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    Confirm Deletion
+                                </div>
+                                <div class="modal-body">
+                                    <p>As an admin, are you sure you want to delete this user? This action cannot be undone.</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="confirmDelete" class="btn btn-danger">DELETE USER(Admin)</button>
+                                    <button id="cancelDelete" class="btn btn-secondary">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formulário de exclusão -->
+                        <form id="deleteForm" action="{{ route('user.destroy', $user->id) }}" method="POST">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger"
-                                    onclick="return confirm('As an admin, are you sure you want to delete this user? This action cannot be undone.')">
+                            <button type="button" class="btn btn-danger" id="deleteButton">
                                 DELETE USER(Admin)
                             </button>
                         </form>
