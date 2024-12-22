@@ -89,8 +89,10 @@ class LoginController extends Controller
                 'content' => "A new appeal has been submitted by user ID {$request->id_user}.",
                 'date_' => now(),
                 'done' => false,
+                'id_user_appeal' => $request->id_user,
             ]);
         }
+        
 
         return redirect()->route('login')->withSuccess('Your appeal has been submitted.');
     }

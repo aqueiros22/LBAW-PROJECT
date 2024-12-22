@@ -129,7 +129,8 @@ CREATE TABLE notification_ (
     id_bid INT REFERENCES bid(id) ON DELETE CASCADE,
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     content TEXT NOT NULL,
-    done BOOLEAN DEFAULT FALSE
+    done BOOLEAN DEFAULT FALSE,
+    id_user_appeal INT REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE transaction_ (

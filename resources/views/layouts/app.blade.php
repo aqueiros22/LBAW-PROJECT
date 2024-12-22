@@ -42,17 +42,17 @@
                         <ul id="notification-list">
                             @foreach($notifications as $notification)
                                 <li id="notification-{{ $notification->id }}">
-                                    @if($notification->id_auction)
-                                        <a href="{{ route('auction.show', ['id' => $notification->id_auction]) }}">
-                                            {{ $notification->content }}
-                                        </a>
-                                    @elseif($notification->id_user)
-                                        <a href="{{ route('profile.show', ['id' => $notification->id_user]) }}">
-                                            {{ $notification->content }}
-                                        </a>
-                                    @else
-                                        <a>{{ $notification->content }}</a>
-                                    @endif
+                                @if($notification->id_user_appeal)
+                                    <a href="{{ route('profile.show', ['id' => $notification->id_user_appeal]) }}">
+                                        {{ $notification->content }}
+                                    </a>
+                                @elseif($notification->id_auction)
+                                    <a href="{{ route('auction.show', ['id' => $notification->id_auction]) }}">
+                                        {{ $notification->content }}
+                                    </a>
+                                @else
+                                    <a>{{ $notification->content }}</a>
+                                @endif
 
                                     <form action="{{ route('notifications.markRead', $notification->id) }}" method="POST" class="inline-form">
                                         @csrf

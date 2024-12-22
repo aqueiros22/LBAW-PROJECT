@@ -22,6 +22,7 @@ class Notification extends Model
         'date_',
         'content',
         'done',
+        'id_user_appeal',
     ];
 
     public function user(): BelongsTo
