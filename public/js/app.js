@@ -1,3 +1,4 @@
+// Handles search form submission and triggers auction fetching.
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('search');
     const categorySelect = document.getElementById('category');
@@ -25,7 +26,8 @@ document.addEventListener('DOMContentLoaded', function() {
     sortBySelect.addEventListener('change', function() {
       fetchAuctions();
       });
-  
+    
+    // Sends an AJAX request to fetch auctions.
     function fetchAuctions() {
         const formData = new FormData(searchForm);
         const params = new URLSearchParams(formData).toString();
@@ -44,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
     fetchAuctions();
   });
   
+  // Handles file input for auction image and updates the file name display.
   document.addEventListener('DOMContentLoaded', function() {
       const fileInput = document.getElementById('auction_image');
       const fileNameDisplay = document.querySelector('.file-name');
@@ -56,6 +59,8 @@ document.addEventListener('DOMContentLoaded', function() {
           }
       });
   });
+
+  // Handles adding or removing auctions from favourites.
   document.addEventListener('DOMContentLoaded', function() {
       const favouriteForm = document.getElementById('favourite-form');
   
@@ -93,12 +98,14 @@ document.addEventListener('DOMContentLoaded', function() {
       }
   });
   
-  
+  // Closes notification or modal when close button is clicked.
   document.querySelectorAll('.btn-close').forEach(button => {
       button.addEventListener('click', function () {
           this.parentElement.style.display = 'none';
       });
   });
+
+  // Handles file input changes and cropping for profile image.
   document.addEventListener('DOMContentLoaded', function() {
       const fileInput = document.getElementById('file-input');
       const fileNameSpan = document.querySelector('.file-name');
@@ -193,6 +200,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
   });
   
+  // Handles auction timer countdown and updates UI.
   document.addEventListener("DOMContentLoaded", function () {
       const auctionTimer = document.getElementById("auction-timer");
       const auctionData = document.getElementById("auction-data");
@@ -257,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Initial setup
       if (suspend) {
           pauseTimer();
-          updateTimerDisplay(remainingTime); // Show static remaining time
+          updateTimerDisplay(remainingTime);
       } else {
           startTimer();
       }
@@ -274,6 +282,8 @@ document.addEventListener('DOMContentLoaded', function() {
           });
       });
   });
+
+  
   document.addEventListener('DOMContentLoaded', function() {
     const filterSelect = document.getElementById('filter');
     const contentSection = document.getElementById('content-section');

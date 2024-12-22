@@ -11,6 +11,7 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, ValidatesRequests;
 
+    //Needs to be here because notifications are on the header, i.e, appear in every page
     public function __construct()
     {
         view()->composer('layouts.app', function ($view) {

@@ -23,7 +23,7 @@ class CategoryController extends Controller
     {
         DB::transaction(function () use ($request) {
             // Fetch the highest ID and increment it
-            $maxId = DB::table('category')->max('id') ?? 0; // Ensure fallback to 0 if no rows exist
+            $maxId = DB::table('category')->max('id') ?? 0;
             $newId = $maxId + 1;
     
             // Create the new category with a unique ID
