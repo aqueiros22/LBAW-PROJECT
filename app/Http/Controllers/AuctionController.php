@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AuctionController extends Controller
 {
-    // function to display all auctions and filter them by category and search
+    // Function to display all auctions and filter them by category and search
     public function index(Request $request)
     {
         $categoryId = $request->get('category_id');
@@ -23,18 +23,21 @@ class AuctionController extends Controller
 
         $query = Auction::query();
 
+        // Filter by category
         if ($categoryId) {
             $query->whereHas('item', function ($q) use ($categoryId) {
                 $q->where('id_category', $categoryId);
             });
         }
 
+        // Filter by search terms
         if ($search) {
             $searchTerms = explode(' ', $search);
             foreach ($searchTerms as $term) {
                 $query->where('title', 'ILIKE', '%' . $term . '%');
             }
         }
+
         // Sort by price or end date
         if ($request->filled('sort_by')) {
             switch ($request->sort_by) {
@@ -59,18 +62,21 @@ class AuctionController extends Controller
             }
         }
 
-
+        // Get active auctions that have started
         $auctions = $query->with('user')
         ->where('status_', 'active')
         ->where('startdate', '<=', now())
         ->get();
     
         $categories = Category::all();
+
+        // Update auction status to 'ended' if the end date has passed
         foreach ($auctions as $auction) {
             if ($auction->status_ === 'active' && Carbon::now()->greaterThanOrEqualTo($auction->enddate)) {
                 $auction->update(['status_' => 'ended']);
             }
         }
+
         if ($request->ajax()) {
             return view('partials.auction_list', compact('auctions'))->render();
         }
@@ -78,17 +84,18 @@ class AuctionController extends Controller
         return view('pages.auctions.index', compact('auctions', 'categories', 'search', 'categoryId'));
     }
 
-
-    // function to display a single auction
+    // Function to display a single auction
     public function show($id)
     {
         $auction = Auction::with('bids.user')->findOrFail($id);
         $now = Carbon::now();
 
+        // Update auction status to 'ended' if the end date has passed
         if ($auction->status_ === 'active' && $now->greaterThanOrEqualTo($auction->enddate)) {
             $auction->update(['status_' => 'ended']);
         }
 
+        // Set auction status to 'not_started' if the start date is in the future
         if ($now->lessThan($auction->startdate)) {
             $auction->status_ = 'not_started';
         }
@@ -104,6 +111,7 @@ class AuctionController extends Controller
         return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid', 'wonAuction', 'addressProvided'));
     }
 
+    // Function to store the address for a won auction
     public function storeAddress(Request $request, $id)
     {
         $request->validate([
@@ -126,19 +134,21 @@ class AuctionController extends Controller
         return redirect()->route('auction.show', $auction->id)->with('success', 'Address saved successfully.');
     }
 
+    // Function to display the bid history of an auction
     public function bidHistory($id)
     {
         $auction = Auction::with('bids.user')->findOrFail($id);
         return view('pages.auctions.bid_history', compact('auction'));
     }
+
+    // Function to display the auction creation form
     public function create()
     {
         $categories = Category::all();
         return view('pages.auctions.create', compact('categories'));
     }
 
-
-
+    // Function to store a new auction
     public function store(Request $request)
     {
         $request->validate([
@@ -161,6 +171,7 @@ class AuctionController extends Controller
         $auction->enddate = $request->enddate;
         $auction->id_user = auth()->id();
 
+        // Handle file upload
         if ($request->hasFile('file')) {
             $path = FileController::uploadauction($request);
             $auction->auction_image = $path;
@@ -178,18 +189,19 @@ class AuctionController extends Controller
         return redirect()->route('auctions.index')->with('success', 'Auction created successfully.');
     }
 
-
+    // Function to delete an auction
     public function destroy($id){
         $auction = Auction::with('bids.user')->findOrFail($id);
 
-            if ($auction->bids()->count() > 0) {
-                return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
-            }
+        // Check if the auction has bids
+        if ($auction->bids()->count() > 0) {
+            return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
+        }
 
-            
-            if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
-                abort(403, 'Unauthorized action.');
-            }            
+        // Check if the user is authorized to delete the auction
+        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }            
         
         // Notify the owner
         Notification::create([
@@ -208,28 +220,24 @@ class AuctionController extends Controller
                 'date_' => now(),
                 'done' => false,
             ]);
+        }
+
+        // Delete the auction
+        $auction->delete();
+
+        return redirect()->route('auctions.index')->with('success', 'Auction canceled successfully.');
     }
 
-
-    // Delete the auction
-    $auction->delete();
-
-    return redirect()->route('auctions.index')->with('success', 'Auction canceled successfully.');
-}
-
-
-
-
-
+    // Function to display the auction edit form
     public function edit($id)
     {
         $auction = Auction::with('item')->findOrFail($id);
 
+        // Check if the user is authorized to edit the auction
         if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
     
-
         // Ensure dates are DateTime objects
         $auction->startdate = new \DateTime($auction->startdate);
         $auction->enddate = new \DateTime($auction->enddate);
@@ -238,14 +246,18 @@ class AuctionController extends Controller
         
         return view('pages.auctions.edit', compact('auction', 'categories'));
     }
-    // function to update an auction details and image
+
+    // Function to update an auction's details and image
     public function update(Request $request, $id)
     {
         $auction = Auction::findOrFail($id);
 
+        // Check if the user is authorized to update the auction
         if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
+
+        // Check if the auction has already ended
         if (Carbon::parse($auction->enddate)->isPast()) {
             return redirect()->back()->withErrors('The auction has already ended and cannot be updated.');
         }
@@ -260,13 +272,14 @@ class AuctionController extends Controller
             'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
+        // Check if the start date can be changed
         if (Carbon::parse($auction->startdate)->isPast()) {
             if (Carbon::parse($request->startdate)->ne(Carbon::parse($auction->startdate))) {
                 return redirect()->back()->withErrors('The start date cannot be changed once the auction has started.');
             }
         }
 
-
+        // Check if the end date can be moved earlier
         if (Carbon::parse($request->enddate)->lt(Carbon::parse($auction->enddate))) {
             return redirect()->back()->withErrors('The end date cannot be moved earlier. It can only be delayed.');
         }
@@ -277,6 +290,7 @@ class AuctionController extends Controller
         $auction->startdate = $request->startdate;
         $auction->enddate = $request->enddate;
 
+        // Handle file upload
         if ($request->hasFile('file')) {
             $path = FileController::uploadauction($request);
             $auction->auction_image = $path;
@@ -291,22 +305,26 @@ class AuctionController extends Controller
         return redirect()->route('auctions.index')->with('success', 'Auction updated successfully.');
     }
 
-    // function to pause or resume an auction 
+    // Function to pause or resume an auction 
     public function togglePause(Request $request, $id)
     {
         $auction = Auction::findOrFail($id);
 
+        // Check if the user is authorized to pause/resume the auction
         if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
             return response()->json(['error' => 'Unauthorized action.'], 403);
         }
 
         if ($auction->suspend_) {
+            // Calculate the paused duration
             $pausedDuration = Carbon::now()->diffInSeconds(Carbon::parse($auction->pause_start));
 
+            // Check if the pause duration exceeded 48 hours
             if ($pausedDuration > 48 * 3600) {
                 return response()->json(['error' => 'Cannot resume. Pause duration exceeded 48 hours.'], 400);
             }
 
+            // Resume the auction
             $auction->update([
                 'suspend_' => false,
                 'status_' => 'active',
@@ -316,6 +334,7 @@ class AuctionController extends Controller
 
             return response()->json(['success' => true, 'action' => 'resumed']);
         } else {
+            // Pause the auction
             $auction->update([
                 'suspend_' => true,
                 'status_' => 'paused',

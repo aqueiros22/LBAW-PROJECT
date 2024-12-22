@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class BidController extends Controller
 {
-    // function to store a new bid and validate if the bid is valid
+    // Function to store a new bid and validate if the bid is valid
     public function store(Request $request)
     {
         $request->validate([
@@ -30,6 +30,8 @@ class BidController extends Controller
         if ($user->balance < $bidAmount) {
             return redirect()->back()->withErrors('You do not have enough balance to place this bid.');
         }
+
+        // Check if the auction has started
         if ($auction->startdate > now()) {
             return redirect()->back()->withErrors('This auction has not started yet.');
         }
@@ -50,12 +52,14 @@ class BidController extends Controller
             return redirect()->back()->withErrors('Your bid must be higher than the current highest bid.');
         }
 
+        // If there is a previous highest bid, refund the previous highest bidder
         if ($highestBid !== null) {
             $previousHighestBidder = $highestBid->user;
         
             $previousHighestBidder->balance += $highestBid->amount;
             $previousHighestBidder->save();
         
+            // Notify the previous highest bidder
             $notification = new Notification();
             $notification->id_user = $previousHighestBidder->id;
             $notification->id_auction = $auction->id;
@@ -63,8 +67,8 @@ class BidController extends Controller
             $notification->content = "Your bid on auction '{$auction->title}' is no longer the highest.";
             $notification->save();
         }
-        
 
+        // Extend the auction end date if the bid is placed within the last 15 minutes
         $timeRemaining = $auction->enddate->diffInMinutes(now());
         if ($timeRemaining <= 15) {
             $auction->enddate = $auction->enddate->addMinutes(30);
@@ -79,6 +83,7 @@ class BidController extends Controller
         $bid->date_ = now();
         $bid->save();
 
+        // Deduct the bid amount from the user's balance
         $user->balance -= $bidAmount;
         $user->save();
 
@@ -93,7 +98,7 @@ class BidController extends Controller
         return redirect()->back()->with('success', 'Bid placed successfully.');
     }
 
-
+    // Function to delete a bid
     public function destroy($id)
     {
         $bid = Bid::findOrFail($id);

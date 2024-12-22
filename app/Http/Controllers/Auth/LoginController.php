@@ -20,7 +20,6 @@ class LoginController extends Controller
      */
     public function showLoginForm(): View|RedirectResponse
     {
-        
         return view('auth.login');
     }
 
@@ -36,6 +35,7 @@ class LoginController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
+        // Check if the user is blocked
         if ($user && $user->is_blocked) {
             $appealExists = UserAppeal::where('id_user', $user->id)->exists();
 
@@ -48,12 +48,14 @@ class LoginController extends Controller
                 ]);
         }
 
+        // Attempt to authenticate the user
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
 
             return redirect()->intended('/auctions');
         }
 
+        // Authentication failed
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
@@ -71,17 +73,20 @@ class LoginController extends Controller
 
         $appealExists = UserAppeal::where('id_user', $request->id_user)->exists();
 
+        // Check if an appeal has already been submitted
         if ($appealExists) {
             return redirect()->route('login')->withErrors([
                 'appeal' => 'You have already submitted an appeal.',
             ]);
         }
 
+        // Create a new appeal
         UserAppeal::create([
             'id_user' => $request->id_user,
             'content' => $request->content,
         ]);
 
+        // Notify all admins about the new appeal
         $admins = Admin::all();
         foreach ($admins as $admin) {
             Notification::create([
@@ -92,7 +97,6 @@ class LoginController extends Controller
                 'id_user_appeal' => $request->id_user,
             ]);
         }
-        
 
         return redirect()->route('login')->withSuccess('Your appeal has been submitted.');
     }
