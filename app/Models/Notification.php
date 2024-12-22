@@ -12,6 +12,8 @@ class Notification extends Model
 
     protected $table = 'notification_';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'id_user',
         'id_auction',
@@ -20,6 +22,7 @@ class Notification extends Model
         'date_',
         'content',
         'done',
+        'id_user_appeal',
     ];
 
     public function user(): BelongsTo

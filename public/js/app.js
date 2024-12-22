@@ -1,3 +1,4 @@
+// Handles search form submission and triggers auction fetching.
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('search');
     const categorySelect = document.getElementById('category');
@@ -25,7 +26,8 @@ document.addEventListener('DOMContentLoaded', function() {
     sortBySelect.addEventListener('change', function() {
       fetchAuctions();
       });
-  
+    
+    // Sends an AJAX request to fetch auctions.
     function fetchAuctions() {
         const formData = new FormData(searchForm);
         const params = new URLSearchParams(formData).toString();
@@ -44,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
     fetchAuctions();
   });
   
+  // Handles file input for auction image and updates the file name display.
   document.addEventListener('DOMContentLoaded', function() {
       const fileInput = document.getElementById('auction_image');
       const fileNameDisplay = document.querySelector('.file-name');
@@ -56,6 +59,8 @@ document.addEventListener('DOMContentLoaded', function() {
           }
       });
   });
+
+  // Handles adding or removing auctions from favourites.
   document.addEventListener('DOMContentLoaded', function() {
       const favouriteForm = document.getElementById('favourite-form');
   
@@ -93,12 +98,14 @@ document.addEventListener('DOMContentLoaded', function() {
       }
   });
   
-  
+  // Closes notification or modal when close button is clicked.
   document.querySelectorAll('.btn-close').forEach(button => {
       button.addEventListener('click', function () {
           this.parentElement.style.display = 'none';
       });
   });
+
+  // Handles file input changes and cropping for profile image.
   document.addEventListener('DOMContentLoaded', function() {
       const fileInput = document.getElementById('file-input');
       const fileNameSpan = document.querySelector('.file-name');
@@ -126,13 +133,12 @@ document.addEventListener('DOMContentLoaded', function() {
                       cropper.destroy();
                   }
                   cropper = new Cropper(cropImage, {
-                      aspectRatio: 1,
                       viewMode: 1,
                       autoCropArea: 1,
-                      movable: false,
-                      zoomable: false,
-                      rotatable: false,
-                      scalable: false,
+                      movable: true,
+                      zoomable: true,
+                      rotatable: true,
+                      scalable: true,
                   });
               };
               reader.readAsDataURL(file);
@@ -141,8 +147,6 @@ document.addEventListener('DOMContentLoaded', function() {
   
       cropConfirmButton.addEventListener('click', function() {
           const canvas = cropper.getCroppedCanvas({
-              width: 300,
-              height: 300,
           });
           canvas.toBlob(function(blob) {
               const url = URL.createObjectURL(blob);
@@ -158,8 +162,6 @@ document.addEventListener('DOMContentLoaded', function() {
           if (cropper) {
               event.preventDefault();
               const canvas = cropper.getCroppedCanvas({
-                  width: 300,
-                  height: 300,
               });
               canvas.toBlob(function(blob) {
                   const formData = new FormData(profileForm);
@@ -198,6 +200,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
   });
   
+  // Handles auction timer countdown and updates UI.
   document.addEventListener("DOMContentLoaded", function () {
       const auctionTimer = document.getElementById("auction-timer");
       const auctionData = document.getElementById("auction-data");
@@ -222,11 +225,10 @@ document.addEventListener('DOMContentLoaded', function() {
   
           auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
   
-          // Apply styles based on remaining time
           if (time <= 0) {
               auctionTimer.classList.add("ended");
               auctionTimer.classList.remove("warning");
-          } else if (time <= 10 * 60 * 1000) { // Less than 10 minutes
+          } else if (time <= 10 * 60 * 1000) {
               auctionTimer.classList.add("warning");
               auctionTimer.classList.remove("ended");
           } else {
@@ -263,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Initial setup
       if (suspend) {
           pauseTimer();
-          updateTimerDisplay(remainingTime); // Show static remaining time
+          updateTimerDisplay(remainingTime);
       } else {
           startTimer();
       }
@@ -279,7 +281,10 @@ document.addEventListener('DOMContentLoaded', function() {
               }
           });
       });
-  });document.addEventListener('DOMContentLoaded', function() {
+  });
+
+  
+  document.addEventListener('DOMContentLoaded', function() {
     const filterSelect = document.getElementById('filter');
     const contentSection = document.getElementById('content-section');
 
@@ -317,5 +322,110 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function closeModal() {
-    document.getElementById('errorModal').style.display = 'none';
+    document.getElementById('messageModal').style.display = 'none';
+    
 }
+function closeModalcrop() {
+    document.getElementById('crop-modal').style.display = 'none';
+}
+document.addEventListener('DOMContentLoaded', function() {
+    const messageModal = document.getElementById('messageModal');
+    const messageModalLabel = document.getElementById('messageModalLabel');
+    const messageModalBody = document.querySelector('#messageModal .modal-body');
+    const togglePauseButton = document.getElementById('toggle-pause-button');
+
+    function openModal() {
+        messageModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        messageModal.style.display = 'none';
+    }
+
+    function handleTogglePause(event) {
+        const form = document.getElementById('toggle-pause-form');
+        const url = form.action;
+        const formData = new FormData(form);
+
+        fetch(url, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json().catch(() => {
+            throw new Error('Invalid JSON response');
+        }))
+        .then(data => {
+            if (data.success) {
+                updateButton(data.action);
+                messageModalLabel.textContent = 'Success';
+                messageModalBody.innerHTML = `<p>Auction ${data.action} successfully.</p>`;
+                openModal();
+            } else {
+                messageModalLabel.textContent = 'Error';
+                messageModalBody.innerHTML = `<p>${data.error}</p>`;
+                openModal();
+            }
+        })
+        .catch(error => {
+            messageModalLabel.textContent = 'Error';
+            messageModalBody.innerHTML = `<p>An error occurred: ${error.message}</p>`;
+            openModal();
+            console.error(`Error ${form.id === 'pause-form' ? 'pausing' : 'resuming'} auction:`, error);
+        });
+    }
+
+    function updateButton(action) {
+        if (action === 'paused') {
+            togglePauseButton.textContent = 'Resume Auction';
+            togglePauseButton.classList.remove('btn-warning');
+            togglePauseButton.classList.add('btn-success');
+        } else if (action === 'resumed') {
+            togglePauseButton.textContent = 'Pause Auction';
+            togglePauseButton.classList.remove('btn-success');
+            togglePauseButton.classList.add('btn-warning');
+        }
+    }
+
+    togglePauseButton.addEventListener('click', handleTogglePause);
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const bellButton = document.querySelector('.bell-button');
+    const notificationMenu = document.getElementById('notification-menu');
+
+    function toggleDropdown() {
+        notificationMenu.classList.toggle('show');
+    }
+
+    bellButton.addEventListener('click', toggleDropdown);
+
+    document.addEventListener('click', function (event) {
+        if (!bellButton.contains(event.target) && !notificationMenu.contains(event.target)) {
+            notificationMenu.classList.remove('show');
+        }
+    });
+});
+document.addEventListener('DOMContentLoaded', function () {
+    const deleteButton = document.getElementById('deleteButton');
+    const confirmationModal = document.getElementById('confirmationModal');
+    const confirmDelete = document.getElementById('confirmDelete');
+    const cancelDelete = document.getElementById('cancelDelete');
+    const deleteForm = document.getElementById('deleteForm');
+
+    deleteButton.addEventListener('click', function () {
+        confirmationModal.style.display = 'flex';
+    });
+
+    confirmDelete.addEventListener('click', function () {
+        deleteForm.submit();
+    });
+
+    cancelDelete.addEventListener('click', function () {
+        confirmationModal.style.display = 'none';
+    });
+});

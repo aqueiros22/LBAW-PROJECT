@@ -49,8 +49,8 @@ Route::delete('/auction/{id}', [AuctionController::class, 'destroy'])->name('auc
 Route::get('/auction/{id}/bids', [AuctionController::class, 'bidHistory'])->name('auction.bidHistory');
 Route::get('/auction/{id}/edit', [AuctionController::class, 'edit'])->name('auction.edit');
 Route::put('/auction/{id}', [AuctionController::class, 'update'])->name('auction.update');
-Route::post('/auction/{id}/pause', [AuctionController::class, 'pause'])->name('auction.pause');
-Route::post('/auction/{id}/resume', [AuctionController::class, 'resume'])->name('auction.resume');
+Route::post('/auction/{id}/togglePause', [AuctionController::class, 'togglePause'])->name('auction.togglePause');
+Route::post('/auction/{id}/storeAddress', [AuctionController::class, 'storeAddress'])->name('auction.storeAddress');
 
 // Mails
 Route::post('/forgot-password', [MailController::class, 'send'])->name('password.email');
@@ -82,13 +82,19 @@ Route::middleware('auth')->group(function () {
 
 
 // Notifications
-Route::controller(NotificationController::class)->group(function () {
-    Route::get('/notifications', 'index');
-    Route::get('/notifications/{id}', 'show');
-    Route::post('/notifications', 'store');
-    Route::put('/notifications/{id}', 'update');
-    Route::delete('/notifications/{id}', 'destroy');
-});
+Route::post('/notifications/{id}/mark-read', [NotificationController::class, 'markRead'])
+    ->name('notifications.markRead');
+
+Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])
+    ->name('notifications.markAllRead');
+
+Route::get('/notifications/notify-ending-auctions', [NotificationController::class, 'notifyEndingAuctions'])
+    ->middleware('auth')
+    ->name('notifications.notifyEndingAuctions');
+
+Route::get('/notifications/notify-ended-auctions', [NotificationController::class, 'notifyEndedAuctions'])
+    ->middleware('auth')
+    ->name('notifications.notifyEndedAuctions');
 
 // Transactions
 Route::controller(TransactionController::class)->group(function () {

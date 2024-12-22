@@ -19,9 +19,12 @@ class ReviewController extends Controller
 
         return view('pages.reviews.create', compact('user'));
     }
-
+    // function to store the review
     public function store(Request $request, $id)
     {
+        if(auth()->user()->isAdmin()){
+            return redirect()->back()->withErrors('You cannot review an user as an admin.');
+        }
         $request->validate([
             'content' => 'required|string|max:500',
             'rating' => 'required|integer|between:1,5',

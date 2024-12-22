@@ -29,7 +29,12 @@
                 <tr>
                     <td>{{ $category->id }}</td>
                     <td>{{ $category->category }}</td>
-                    <td>{{ $category->description_ }}</td>
+
+                    <td>
+                        <span class="tooltip" title="{{ $category->description_ }}">
+                            {{ strlen($category->description_) > 65 ? substr($category->description_, 0, 65) . '...' : $category->description_ }}
+                        </span>
+                    </td>
                     <td>
                         <form action="{{ route('categories.destroy', $category->id) }}" method="POST" style="display:inline;">
                             @csrf
@@ -62,9 +67,21 @@
             @foreach ($users as $user)
                 <tr>
                     <td>{{ $user->id }}</td>
-                    <td>{{ $user->name }}</td>
-                    <td>{{ $user->email }}</td>
-                    <td>${{ number_format($user->balance, 2) }}</td>
+                    <td>
+                        <span class="tooltip" title="{{ $user->name }}">
+                            {{ strlen($user->name) > 10 ? substr($user->name, 0, 10) . '...' : $user->name }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="tooltip" title="{{ $user->email }}">
+                            {{ strlen($user->email) > 22 ? substr($user->email, 0, 22) . '...' : $user->email }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="tooltip" title="${{ number_format($user->balance, 2) }}">
+                            {{ strlen(number_format($user->balance, 2)) > 10 ? substr(number_format($user->balance, 2), 0, 10) . '...' : number_format($user->balance, 2) }}
+                        </span>
+                    </td>
                     <td>
                         @if($user->is_blocked)
                             <span class="text-danger">Blocked</span>
@@ -74,7 +91,7 @@
                     </td>
                     <td>
                         @if ($user->reviewsReceived->isEmpty())
-                            <span>No reviews yet.</span>
+                            <span>No reviews</span>
                         @else
                             @php
                                 $filledStars = floor($user->average_review);
@@ -115,21 +132,21 @@
                     <td>{{ $auction->title }}</td>
                     <td>{{ $auction->status_ }}</td>
                     <td>
-                        <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-edit btn-sm">View</a>
-                        <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit btn-sm">Edit</a>
-                        <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm">Delete</button>
-                        </form>
+                        <div class="auctions-actions">
+                            <a href="{{ route('auction.show', $auction->id) }}" class="btn btn-edit btn-sm">View</a>
+                            <a href="{{ route('auction.edit', $auction->id) }}" class="btn btn-edit btn-sm">Edit</a>
+                            <form action="{{ route('auction.destroy', $auction->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 @endif
-
-<!-- Manage Reports Section -->
 @if ($filter === 'all' || $filter === 'reports')
     <h2>Manage Reports</h2>
     <table class="table">
@@ -138,18 +155,41 @@
                 <th>ID</th>
                 <th>Reported Auction</th>
                 <th>Reported By</th>
-                <th>Reason</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>View Auction</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($reports as $report)
                 <tr>
                     <td>{{ $report->id }}</td>
-                    <td>{{ $report->id_auction }}</td>
-                    <td>{{ $report->id_user }}</td>
-                    <td>{{ $report->type_ }}</td>
+                    <td>
+                    <span class="tooltip" title="{{ $report->auction->title ?? 'Unknown Auction' }}">
+                        {{ Str::limit($report->auction->title ?? 'Unknown Auction', 10) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="tooltip" title="{{ $report->user->name ?? 'Anonymous' }}">
+                        {{ Str::limit($report->user->name ?? 'Anonymous', 10) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="tooltip" title="{{ $report->type_ }}">
+                        {{ Str::limit($report->type_, 25) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="tooltip" title="{{ $report->description_ }}">
+                        {{ Str::limit($report->description_, 20) }}
+                    </span>
+                </td>
+                    <td>
+                        <a href="{{ route('auction.show', ['id' => $report->auction->id]) }}" class="btn btn-edit">Go to Auction</a>
+                    </td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 @endif
+

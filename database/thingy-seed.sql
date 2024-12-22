@@ -86,7 +86,13 @@ CREATE TABLE auction (
     enddate TIMESTAMP NOT NULL CHECK (enddate > startdate),
     id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     auction_image VARCHAR(255),
-    pause_start TIMESTAMP NULL DEFAULT NULL
+    pause_start TIMESTAMP NULL DEFAULT NULL,
+    address_ VARCHAR(255),
+    city VARCHAR(255),
+    country VARCHAR(255),
+    postal_code VARCHAR(255),
+    notified_ending BOOLEAN DEFAULT FALSE,
+    notified_ended BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE bid (
@@ -118,12 +124,13 @@ CREATE TABLE review (
 CREATE TABLE notification_ (
     id SERIAL PRIMARY KEY,
     id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
-    id_review INT NOT NULL REFERENCES review(id) ON DELETE CASCADE,
-    id_bid INT NOT NULL REFERENCES bid(id) ON DELETE CASCADE,
+    id_auction INT REFERENCES auction(id) ON DELETE CASCADE,
+    id_review INT REFERENCES review(id) ON DELETE CASCADE,
+    id_bid INT REFERENCES bid(id) ON DELETE CASCADE,
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     content TEXT NOT NULL,
-    done BOOLEAN DEFAULT FALSE
+    done BOOLEAN DEFAULT FALSE,
+    id_user_appeal INT REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE transaction_ (
@@ -263,6 +270,7 @@ BEFORE INSERT ON transaction_
 FOR EACH ROW
 EXECUTE FUNCTION validate_transaction();
 
+/*
 CREATE FUNCTION auction_notification() RETURNS TRIGGER AS $$
 BEGIN
     -- Auction end notification
@@ -277,6 +285,7 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
 
 CREATE TRIGGER auction_notification_trigger
 AFTER UPDATE OF status_ ON auction
@@ -298,11 +307,12 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+
 CREATE TRIGGER watchlist_bid_trigger
 AFTER INSERT ON bid
 FOR EACH ROW
 EXECUTE FUNCTION watchlist_bid_notification();
-
+*/
 -- Transactions
 BEGIN TRANSACTION;
 
@@ -362,7 +372,7 @@ INSERT INTO auction (title, reserveprice, description_, status_, startdate, endd
 ('Guitar', 400.00, 'An electric guitar.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '9 days',8),
 ('Camera', 500.00, 'A DSLR camera.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '12 days',9),
 ('Book', 20.00, 'A rare book.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '4 days',10),
-('Flash Auction', 100.00, 'A quick auction for a test.', 'active', CURRENT_DATE, CURRENT_DATE + INTERVAL '1 hour 36 minutes',9);
+('Flash Auction', 100.00, 'A quick auction for a test.', 'active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '1 minute',9);
 
 
 
@@ -377,7 +387,8 @@ INSERT INTO bid (amount, id_user, id_auction, date_) VALUES
 (450.00, 7, 8, CURRENT_TIMESTAMP),
 (550.00, 8, 9, CURRENT_TIMESTAMP),
 (30.00, 9, 10, CURRENT_TIMESTAMP),
-(50.00, 10, 1, CURRENT_TIMESTAMP);
+(50.00, 10, 1, CURRENT_TIMESTAMP),
+(150.00, 2, 11, CURRENT_TIMESTAMP);
 
 -- Populate review table
 INSERT INTO review (id_user,id_reviewer, content, rating, date_) VALUES

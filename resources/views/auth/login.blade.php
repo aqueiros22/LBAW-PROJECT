@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('title', 'Login')
-
 @section('content')
     <div class="container">
         <h1 class="my-4">Login</h1>
@@ -42,20 +41,10 @@
                     <div class="form-group">
                         <label for="email">E-mail</label>
                         <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" required autofocus>
-                        @if ($errors->has('email'))
-                            <span class="error">
-                                {{ $errors->first('email') }}
-                            </span>
-                        @endif
                     </div>
                     <div class="form-group">
                         <label for="password">Password</label>
                         <input id="password" type="password" class="form-control" name="password" required>
-                        @if ($errors->has('password'))
-                            <span class="error">
-                                {{ $errors->first('password') }}
-                            </span>
-                        @endif
                     </div>
                     <div class="form-group">
                         <label>

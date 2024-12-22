@@ -25,6 +25,11 @@ class Auction extends Model
         'enddate',
         'auction_image',
         'pause_start',
+        'address_',
+        'city',
+        'postal_code',
+        'country',
+
     ];
 
     protected $casts = [
