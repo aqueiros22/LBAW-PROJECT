@@ -401,3 +401,22 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+document.addEventListener('DOMContentLoaded', function () {
+    const deleteButton = document.getElementById('deleteButton');
+    const confirmationModal = document.getElementById('confirmationModal');
+    const confirmDelete = document.getElementById('confirmDelete');
+    const cancelDelete = document.getElementById('cancelDelete');
+    const deleteForm = document.getElementById('deleteForm');
+
+    deleteButton.addEventListener('click', function () {
+        confirmationModal.style.display = 'flex';
+    });
+
+    confirmDelete.addEventListener('click', function () {
+        deleteForm.submit();
+    });
+
+    cancelDelete.addEventListener('click', function () {
+        confirmationModal.style.display = 'none';
+    });
+});

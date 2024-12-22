@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Http\Controllers\FileController;
+use App\Models\Auction;
+use App\Models\Bid;
+use Illuminate\Support\Facades\DB;
+
 
 class ProfileController extends Controller
 {
@@ -72,7 +76,30 @@ class ProfileController extends Controller
         if (Auth::id() !== $user->id) {
             return redirect()->route('profile.show', $user->id)->withErrors('You are not authorized to delete this profile.');
         }
+        if ($user) {
+            DB::transaction(function () use ($user) {
+        
+                $user->is_blocked = true;
+                $user->save();
 
+
+                $auctions = Auction::where('id_user', $user->id)->get();
+
+                foreach ($auctions as $auction) {
+                    $highestBid = Bid::where('id_auction', $auction->id)->orderBy('amount', 'desc')->first();
+
+                    if ($highestBid) {
+                        $highestBidder = User::find($highestBid->id_user);
+                        if ($highestBidder) {
+                            $highestBidder->balance += $highestBid->amount;
+                            $highestBidder->save();
+                        }
+                    }
+                    Bid::where('id_auction', $auction->id)->delete();
+                    $auction->delete();
+                }
+            });
+        }
         $user->delete();
 
         return redirect()->route('auctions.index')->with('success', 'Your profile has been deleted.');
