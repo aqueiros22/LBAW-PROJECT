@@ -10,7 +10,6 @@ use App\Models\Bid;
 
 class UserController extends Controller
 {
-    // Other methods...
 
     public function destroy($id)
     {

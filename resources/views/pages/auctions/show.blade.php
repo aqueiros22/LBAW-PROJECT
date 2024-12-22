@@ -28,7 +28,6 @@
         </div>
     </div>
 @endif
-
 <div class="container">
     <h1 class="my-4">{{ $auction->title }}</h1>
     <div class="auction-details">

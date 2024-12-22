@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class BidController extends Controller
 {
+    // function to store a new bid and validate if the bid is valid
     public function store(Request $request)
     {
         $request->validate([

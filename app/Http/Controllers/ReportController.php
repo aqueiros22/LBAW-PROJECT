@@ -32,7 +32,7 @@ class ReportController extends Controller
     }
 
 
-
+    // function to store the report and send a notification to all admins
     public function store(Request $request)
     {
         if(auth()->user()->isAdmin()){

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AuctionController extends Controller
 {
+    // function to display all auctions and filter them by category and search
     public function index(Request $request)
     {
         $categoryId = $request->get('category_id');
@@ -34,6 +35,7 @@ class AuctionController extends Controller
                 $query->where('title', 'ILIKE', '%' . $term . '%');
             }
         }
+        // Sort by price or end date
         if ($request->filled('sort_by')) {
             switch ($request->sort_by) {
                 case 'price_asc':
@@ -77,7 +79,7 @@ class AuctionController extends Controller
     }
 
 
-
+    // function to display a single auction
     public function show($id)
     {
         $auction = Auction::with('bids.user')->findOrFail($id);
@@ -101,6 +103,7 @@ class AuctionController extends Controller
         $addressProvided = Auction::where('id', $id)->whereNotNull('address_')->exists();
         return view('pages.auctions.show', compact('auction', 'highestBid', 'userHighestBid', 'wonAuction', 'addressProvided'));
     }
+
     public function storeAddress(Request $request, $id)
     {
         $request->validate([
@@ -235,7 +238,7 @@ class AuctionController extends Controller
         
         return view('pages.auctions.edit', compact('auction', 'categories'));
     }
-
+    // function to update an auction details and image
     public function update(Request $request, $id)
     {
         $auction = Auction::findOrFail($id);
@@ -287,6 +290,8 @@ class AuctionController extends Controller
 
         return redirect()->route('auctions.index')->with('success', 'Auction updated successfully.');
     }
+
+    // function to pause or resume an auction 
     public function togglePause(Request $request, $id)
     {
         $auction = Auction::findOrFail($id);
@@ -320,6 +325,4 @@ class AuctionController extends Controller
             return response()->json(['success' => true, 'action' => 'paused']);
         }
     }
-
-
 }

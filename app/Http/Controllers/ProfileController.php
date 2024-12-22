@@ -30,7 +30,7 @@ class ProfileController extends Controller
 
         return view('pages.profile.edit', compact('user'));
     }
-
+    // function to update the user profile
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -69,6 +69,7 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.show', $user->id)->with('success', 'Profile updated successfully.');
     }
+    // function to delete the user profile
     public function destroy($id)
     {
         $user = User::findOrFail($id);
