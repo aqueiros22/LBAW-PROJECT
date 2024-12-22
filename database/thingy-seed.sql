@@ -90,7 +90,9 @@ CREATE TABLE auction (
     address_ VARCHAR(255),
     city VARCHAR(255),
     country VARCHAR(255),
-    postal_code VARCHAR(255)
+    postal_code VARCHAR(255),
+    notified_ending BOOLEAN DEFAULT FALSE,
+    notified_ended BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE bid (
@@ -122,9 +124,9 @@ CREATE TABLE review (
 CREATE TABLE notification_ (
     id SERIAL PRIMARY KEY,
     id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    id_auction INT NOT NULL REFERENCES auction(id) ON DELETE CASCADE,
-    id_review INT NOT NULL REFERENCES review(id) ON DELETE CASCADE,
-    id_bid INT NOT NULL REFERENCES bid(id) ON DELETE CASCADE,
+    id_auction INT REFERENCES auction(id) ON DELETE CASCADE,
+    id_review INT REFERENCES review(id) ON DELETE CASCADE,
+    id_bid INT REFERENCES bid(id) ON DELETE CASCADE,
     date_ DATE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     content TEXT NOT NULL,
     done BOOLEAN DEFAULT FALSE
@@ -267,6 +269,7 @@ BEFORE INSERT ON transaction_
 FOR EACH ROW
 EXECUTE FUNCTION validate_transaction();
 
+/*
 CREATE FUNCTION auction_notification() RETURNS TRIGGER AS $$
 BEGIN
     -- Auction end notification
@@ -281,6 +284,7 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
 
 CREATE TRIGGER auction_notification_trigger
 AFTER UPDATE OF status_ ON auction
@@ -302,11 +306,12 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+
 CREATE TRIGGER watchlist_bid_trigger
 AFTER INSERT ON bid
 FOR EACH ROW
 EXECUTE FUNCTION watchlist_bid_notification();
-
+*/
 -- Transactions
 BEGIN TRANSACTION;
 

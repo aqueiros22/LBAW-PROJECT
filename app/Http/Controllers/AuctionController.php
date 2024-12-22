@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Auction;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Notification;
+use App\Models\Favourite;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\FileController; 
 use Carbon\Carbon;
@@ -75,9 +77,16 @@ class AuctionController extends Controller
     public function show($id)
     {
         $auction = Auction::with('bids.user')->findOrFail($id);
-          if ($auction->status_ === 'active' && Carbon::now()->greaterThanOrEqualTo($auction->enddate)) {
+        $now = Carbon::now();
+
+        if ($auction->status_ === 'active' && $now->greaterThanOrEqualTo($auction->enddate)) {
             $auction->update(['status_' => 'ended']);
         }
+
+        if ($now->lessThan($auction->startdate)) {
+            $auction->status_ = 'not_started';
+        }
+
         $highestBid = $auction->bids()->orderBy('amount', 'desc')->first();
         $userHighestBid = $auction->bids()->where('id_user', auth()->id())->orderBy('amount', 'desc')->first();
         $auctionEnded = Carbon::now()->greaterThan($auction->enddate);
@@ -130,8 +139,8 @@ class AuctionController extends Controller
             'reserveprice' => 'required|numeric|min:0',
             'description_' => 'required|string',
             'category_id' => 'required|exists:category,id',
-            'startdate' => 'required|date',
-            'enddate' => 'required|date|after:startdate',
+            'startdate' => 'required',
+            'enddate' => 'required|after:now|after:startdate',
             'file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
@@ -162,23 +171,48 @@ class AuctionController extends Controller
         return redirect()->route('auctions.index')->with('success', 'Auction created successfully.');
     }
 
-    public function destroy($id)
-    {
-        $auction = Auction::findOrFail($id);
 
-        if ($auction->bids()->count() > 0) {
-            return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
-        }
+    public function destroy($id){
+        $auction = Auction::with('bids.user')->findOrFail($id);
 
+            if ($auction->bids()->count() > 0) {
+                return redirect()->back()->withErrors('Auction cannot be canceled because it has bids.');
+            }
+
+            
+            if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
+                abort(403, 'Unauthorized action.');
+            }            
         
-        if ($auction->id_user !== auth()->id() && !auth()->user()->isAdmin()) {
-            abort(403, 'Unauthorized action.');
-        }
+        // Notify the owner
+        Notification::create([
+            'id_user' => $auction->id_user,
+            'content' => "Auction '{$auction->title}' has been canceled!",
+            'date_' => now(),
+            'done' => false,
+        ]);
 
-        $auction->delete();
-
-        return redirect()->route('auctions.index')->with('success', 'Auction deleted successfully.');
+        // Notify users who favorited the auction
+        $favouritedUsers = Favourite::where('auction_id', $id)->pluck('user_id');
+        foreach ($favouritedUsers as $userId) {
+            Notification::create([
+                'id_user' => $userId,
+                'content' => "The auction '{$auction->title}' that you favorited has been canceled.",
+                'date_' => now(),
+                'done' => false,
+            ]);
     }
+
+
+    // Delete the auction
+    $auction->delete();
+
+    return redirect()->route('auctions.index')->with('success', 'Auction canceled successfully.');
+}
+
+
+
+
 
     public function edit($id)
     {

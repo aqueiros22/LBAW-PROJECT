@@ -383,3 +383,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
     togglePauseButton.addEventListener('click', handleTogglePause);
 });
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const bellButton = document.querySelector('.bell-button');
+    const notificationMenu = document.getElementById('notification-menu');
+
+    function toggleDropdown() {
+        notificationMenu.classList.toggle('show');
+    }
+
+    bellButton.addEventListener('click', toggleDropdown);
+
+    document.addEventListener('click', function (event) {
+        if (!bellButton.contains(event.target) && !notificationMenu.contains(event.target)) {
+            notificationMenu.classList.remove('show');
+        }
+    });
+});

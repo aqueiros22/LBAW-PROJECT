@@ -384,7 +384,7 @@ h1 {
 }
 
 #auction-timer.ended {
-  color: #d32f2f;
+  color: #d32f2f; /* Red */
   background-color: rgba(255, 255, 255);
   font-size: 2.5rem;
   font-weight: bold;
@@ -902,4 +902,151 @@ h3 {
   margin-top: 10px;
   font-size: 2rem;
   font-weight: bold;
+}
+
+/* Notification dropdown menu */
+.dropdown-menu {
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: none;
+  z-index: 1000;
+  padding: 10px 0;
+}
+
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-menu ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dropdown-menu li {
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0px;
+}
+
+.dropdown-menu li:hover {
+  background-color: #f9f9f9;
+}
+
+.dropdown-menu li a:not(.mark-read-link) {
+  color: #333; 
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  flex-grow: 1;
+  word-wrap: break-word;
+}
+
+.dropdown-menu li a:hover {
+  color: #007bff;
+}
+
+#no-notifications {
+  padding: 10px;
+  text-align: center;
+  color: #999;
+  font-style: italic;
+}
+
+
+.inline-form {
+  display: inline;
+}
+
+.mark-all-read-link {
+  color: #0260c4;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.mark-all-read-link:hover {
+  color: #0056a3;
+  text-decoration: none;
+}
+
+/* Notification count badge */
+.bell-button {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-top: 14px;
+  margin-right: 10px;
+  margin-left: -5px;
+}
+
+.bell-button:hover {
+  background-color: #6c63ff;
+}
+
+
+.bell-button .badge {
+  position: absolute;
+  top: -2px; 
+  right: 22px; 
+  background-color: red;
+  color: white;
+  border-radius: 100px;
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.bell-button:hover,
+.bell-button:focus {
+  background-color: #6c63ff;
+}
+
+.bell-button:active {
+  background-color: #6c63ff;
+}
+
+.bell-button:focus-visible {
+  outline: none;
+}
+
+.mark-all-read-link {
+  margin-left: 10px;
+}
+
+
+.mark-read-link {
+  color: #0260c4;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.mark-read-link:hover {
+  color: #0056a3; 
+  text-decoration: none;
+}
+
+.user-info-container{
+  margin-top: 20px;
 }

@@ -4,15 +4,22 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use App\Http\Controllers\NotificationController;
 
 class Kernel extends ConsoleKernel
 {
     /**
      * Define the application's command schedule.
      */
-    protected function schedule(Schedule $schedule): void
+    protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->call(function () {
+            \Log::info('notifyEndingAuctions task triggered at ' . now());
+    
+            $controller = app(NotificationController::class);
+            $controller->notifyEndingAuctions();
+            $controller->notifyEndedAuctions();
+        })->everyMinute();
     }
 
     /**
