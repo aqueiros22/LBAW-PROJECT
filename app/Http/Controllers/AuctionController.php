@@ -58,7 +58,11 @@ class AuctionController extends Controller
         }
 
 
-        $auctions = $query->with('user')->where('status_', 'active')->get();
+        $auctions = $query->with('user')
+        ->where('status_', 'active')
+        ->where('startdate', '<=', now())
+        ->get();
+    
         $categories = Category::all();
         foreach ($auctions as $auction) {
             if ($auction->status_ === 'active' && Carbon::now()->greaterThanOrEqualTo($auction->enddate)) {

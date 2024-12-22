@@ -29,6 +29,9 @@ class BidController extends Controller
         if ($user->balance < $bidAmount) {
             return redirect()->back()->withErrors('You do not have enough balance to place this bid.');
         }
+        if ($auction->startdate > now()) {
+            return redirect()->back()->withErrors('This auction has not started yet.');
+        }
 
         // Check if the bid meets the reserve price
         if ($bidAmount < $auction->reserveprice) {
