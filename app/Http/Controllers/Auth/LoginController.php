@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use App\Models\User; 
 use App\Models\UserAppeal;
+use App\Models\Admin;
+use App\Models\Notification;
 
 class LoginController extends Controller
 {
@@ -79,6 +81,16 @@ class LoginController extends Controller
             'id_user' => $request->id_user,
             'content' => $request->content,
         ]);
+
+        $admins = Admin::all();
+        foreach ($admins as $admin) {
+            Notification::create([
+                'id_user' => $admin->id_user,
+                'content' => "A new appeal has been submitted by user ID {$request->id_user}.",
+                'date_' => now(),
+                'done' => false,
+            ]);
+        }
 
         return redirect()->route('login')->withSuccess('Your appeal has been submitted.');
     }

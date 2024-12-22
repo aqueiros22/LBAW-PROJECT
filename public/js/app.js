@@ -217,11 +217,10 @@ document.addEventListener('DOMContentLoaded', function() {
   
           auctionTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
   
-          // Apply styles based on remaining time
           if (time <= 0) {
               auctionTimer.classList.add("ended");
               auctionTimer.classList.remove("warning");
-          } else if (time <= 10 * 60 * 1000) { // Less than 10 minutes
+          } else if (time <= 10 * 60 * 1000) {
               auctionTimer.classList.add("warning");
               auctionTimer.classList.remove("ended");
           } else {

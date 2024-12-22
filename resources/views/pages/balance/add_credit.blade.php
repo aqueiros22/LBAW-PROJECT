@@ -44,7 +44,7 @@
             </div>
             <div class="form-group">
                 <label for="expiry_date">Expiry Date</label>
-                <input type="month" class="form-control" id="expiry_date" name="expiry_date" value="{{ old('expiry_date') }}" placeholder="YYYY/MM" required>
+                <input type="month" class="form-control" id="expiry_date" name="expiry_date" value="{{ old('expiry_date') }}" placeholder="YYYY-MM" required>
             </div>
             <div class="form-group">
                 <label for="cvv">CVV</label>

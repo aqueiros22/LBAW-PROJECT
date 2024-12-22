@@ -46,11 +46,14 @@
                                         <a href="{{ route('auction.show', ['id' => $notification->id_auction]) }}">
                                             {{ $notification->content }}
                                         </a>
+                                    @elseif($notification->id_user)
+                                        <a href="{{ route('profile.show', ['id' => $notification->id_user]) }}">
+                                            {{ $notification->content }}
+                                        </a>
                                     @else
                                         <a>{{ $notification->content }}</a>
                                     @endif
 
-                                    
                                     <form action="{{ route('notifications.markRead', $notification->id) }}" method="POST" class="inline-form">
                                         @csrf
                                         <a href="#" onclick="this.closest('form').submit();" class="mark-read-link">Mark as Read</a>
