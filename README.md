@@ -1,7 +1,9 @@
 # QuickHammer
 
 ## Description
-This project is focused on delivery a great and realible auction system to our clients. Here, the users will be able to create auctions and bid, making it with ease, not only for those who are into technologies, but for every one. <br> Our main objective is not to offer just another auction website, but to make a comunity of it. Users being able to rate other users, report them, follow auctions, etc, contributes to a great environment, avoiding bad experiences. <br> Our project also contains an admin feature, able to manage everything that's happening in real time - banning/removing users, manage auction status are some examples of what being an admin could be. 
+This project is focused on deliver a great and realible auction system to our clients. Here, the users will be able to create auctions and bid, making it with ease, not only for those who are into technologies, but for everyone. <br> Our main objective is not to offer just another auction website, but to make a comunity of it. Users being able to rate other users, report them, follow auctions, etc, contributes to a great environment, avoiding bad experiences. <br> Our project also contains an admin feature, able to manage everything that's happening in real time - banning/removing users, manage auction status are some examples of what being an admin could be.<br>
+The login and registration can be done via Google or creating an account with an email and password.<br>
+Below on this document you'll find a basic example of usage
 
 ## Installation
 On your terminal use the commands:<br>
